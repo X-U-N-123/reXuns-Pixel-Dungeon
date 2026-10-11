@@ -25,7 +25,10 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -37,18 +40,27 @@ public class ToxicGas extends Blob implements Hero.Doom {
 	protected void evolve() {
 		super.evolve();
 
-		int damage = 1 + Dungeon.scalingDepth()/5;
+		int damage;
 
 		Char ch;
 		int cell;
 
 		for (int i = area.left; i < area.right; i++){
 			for (int j = area.top; j < area.bottom; j++){
-				cell = i + j*Dungeon.level.width();
-				if (cur[cell] > 0 && (ch = Actor.findChar( cell )) != null) {
-					if (!ch.isImmune(this.getClass())) {
 
+				cell = i + j*Dungeon.level.width();
+				damage = 1 + Dungeon.scalingDepth()/5;
+				ch = Actor.findChar( cell );
+
+				if (cur[cell] > 0 && ch != null) {
+					if (!ch.isImmune(getClass())){
+						if (ch.alignment == Char.Alignment.ENEMY && Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 2)
+							damage += Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) - 1;
 						ch.damage(damage, this);
+					}
+					if (ch instanceof Hero && ((Hero)ch).pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 2){
+						int shield = Math.min(Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) - 1, ch.HT/2 - ch.shielding());
+						if (shield >= 0) Buff.affect(ch, Barrier.class).incShield(shield);
 					}
 				}
 			}
@@ -74,5 +86,14 @@ public class ToxicGas extends Blob implements Hero.Doom {
 		
 		Dungeon.fail( this );
 		GLog.n( Messages.get(this, "ondeath") );
+	}
+
+	@Override
+	protected int decay(int cell) {
+		if (Dungeon.hero.hasTalent(Talent.PLAGUE_EUCHARIST)
+				&& Dungeon.level.distance(cell, Dungeon.hero.pos) < 1 + Dungeon.hero.pointsInTalent(Talent.ACID_RAIN))
+			return 0;
+
+		return super.decay(cell);
 	}
 }

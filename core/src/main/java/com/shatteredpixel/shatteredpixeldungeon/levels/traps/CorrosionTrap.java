@@ -54,7 +54,7 @@ public class CorrosionTrap extends Trap {
 		CorrosiveGas corrosiveGas = Blob.seed(pos, 80 + 5 * scalingDepth(), CorrosiveGas.class);
 		Sample.INSTANCE.play(Assets.Sounds.GAS);
 
-		corrosiveGas.setStrength(1+scalingDepth()/4);
+		corrosiveGas.setStrength(1+scalingDepth()/4, getClass());
 
 		for( int i : PathFinder.NEIGHBOURS9) {
 			if (Actor.findChar(pos+i) instanceof Mob){

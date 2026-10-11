@@ -62,10 +62,6 @@ public class CorrosiveGas extends Blob {
 		}
 	}
 
-	public CorrosiveGas setStrength(int str){
-		return setStrength(str, null);
-	}
-
 	public CorrosiveGas setStrength(int str, Class source){
 		if (str > strength) {
 			strength = str;

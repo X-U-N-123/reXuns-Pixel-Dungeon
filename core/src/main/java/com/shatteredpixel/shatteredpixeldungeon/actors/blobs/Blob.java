@@ -183,7 +183,7 @@ public class Blob extends Actor {
 							count++;
 						}
 
-						int value = sum >= count ? (sum / count) - 1 : 0;
+						int value = sum >= count ? (sum / count) - decay(cell) : 0;
 						off[cell] = value;
 
 						if (value > 0){
@@ -204,6 +204,10 @@ public class Blob extends Actor {
 				}
 			}
 		}
+	}
+
+	protected int decay(int cell){
+		return 1;
 	}
 
 	public void seed( Level level, int cell, int amount ) {

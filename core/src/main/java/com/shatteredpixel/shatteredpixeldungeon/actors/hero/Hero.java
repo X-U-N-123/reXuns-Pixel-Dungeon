@@ -568,17 +568,17 @@ public class Hero extends Char {
 				if (pointsInTalent(Talent.FAR_STANDOFF) >= 2)
 					Buff.affect( this, Combo.class ).hit( enemy );
 			}
-			if (heroClass == HeroClass.DUELIST){
+			if (heroClass == HeroClass.DUELIST)
 				Buff.affect( this, Sai.ComboStrikeTracker.class).addHit( attackTarget );
-			}
-			if (hasTalent(Talent.HOMEMADE_DRUG)){
+
+			if (hasTalent(Talent.HOMEMADE_DRUG) && !attackTarget.isImmune(Poison.class)){
 				Poison p = buff(Poison.class);
-				if (p != null && !attackTarget.isImmune(Poison.class)){
-					Buff.affect(enemy, Poison.class).set(p.left());
+				if (p != null){
+					Buff.affect(attackTarget, Poison.class).set(p.left());
 					p.detach();
-					Talent.HomemadeDrugTracker drug = buff(Talent.HomemadeDrugTracker.class);
-					if (drug != null) drug.spend(3f);
-				}
+
+				} else if (pointsInTalent(Talent.HOMEMADE_DRUG) >= 2)
+					Buff.affect(attackTarget, Poison.class).extend(pointsInTalent(Talent.HOMEMADE_DRUG));
 			}
 			if (DwarfCleric.Quest.rewardType == 0)
 				enemy.damage(Random.IntRange(1, Dungeon.hero.lvl / 2), new DwarfCleric.DwarfBless());
@@ -930,10 +930,6 @@ public class Hero extends Char {
 			speed *= courierFactor;
 		}
 
-		Blob gas = Dungeon.level.blobs.get(ToxicGas.class);
-		if (pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 1
-				&& gas != null && gas.volume > 0 && gas.cur[pos] > 0) speed *= 1.12f;
-
 		if (heroClass == HeroClass.EXPLORER && Dungeon.level.map[pos] == Terrain.WATER && subClass != HeroSubClass.WAVECHASER)
 			speed *= 1.15f; //overriden by wavechaser ability, see spend(float time)
 
@@ -1004,10 +1000,6 @@ public class Hero extends Char {
 		if (heroClass != HeroClass.EXPLORER){
 			delay /= 1f + 0.05f * pointsInTalent(Talent.CONVENIENT_SHOVEL);
 		}//convenient shovel transmuting effect
-
-		Blob gas = Dungeon.level.blobs.get(ToxicGas.class);
-		if (pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 3
-				&& gas != null && gas.volume > 0 && gas.cur[pos] > 0) delay /= 1.12f;
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			
@@ -2830,14 +2822,14 @@ public class Hero extends Char {
 			if (heroClass == HeroClass.DUELIST)
 				Buff.affect( this, Sai.ComboStrikeTracker.class).addHit( attackTarget );
 
-			if (hasTalent(Talent.HOMEMADE_DRUG)){
+			if (hasTalent(Talent.HOMEMADE_DRUG) && !attackTarget.isImmune(Poison.class)){
 				Poison p = buff(Poison.class);
-				if (p != null && !attackTarget.isImmune(Poison.class)){
+				if (p != null){
 					Buff.affect(attackTarget, Poison.class).set(p.left());
 					p.detach();
-					Talent.HomemadeDrugTracker drug = buff(Talent.HomemadeDrugTracker.class);
-					if (drug != null) drug.spend(3f);
-				}
+
+				} else if (pointsInTalent(Talent.HOMEMADE_DRUG) >= 2)
+					Buff.affect(attackTarget, Poison.class).extend(pointsInTalent(Talent.HOMEMADE_DRUG));
 			}
 			if (Random.Int(4) < pointsInTalent(Talent.PERFECT_COLLECTION))
 				ArtifactRecharge.chargeArtifacts(this, pointsInTalent(Talent.PERFECT_COLLECTION)/4f);

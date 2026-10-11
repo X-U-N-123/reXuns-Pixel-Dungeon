@@ -116,33 +116,22 @@ public class Poison extends Buff implements Buff.DOTbuff {
 				target.damage( (int)(left / 3) + 1, this );
 			spend( TICK );
 
-			if (target instanceof Hero){
-				switch (((Hero) target).pointsInTalent(Talent.HOMEMADE_DRUG)){
-					case 1: break;
-					case 2: case 3:
-						if (left < ((Hero) target).pointsInTalent(Talent.HOMEMADE_DRUG)) left += TICK;
-						break;
-					default:
-						left -= TICK;
-						break;
-				}
-			} else left -= TICK;
-			if (left <= 0) {
-				detach();
+			if (!(target instanceof Hero) || !((Hero) target).hasTalent(Talent.HOMEMADE_DRUG)) {
+				left -= TICK;
+				target.needsIncomingDOTUpdate = true;
 			}
-			target.needsIncomingDOTUpdate = true;
-			
-		} else {
-			
-			detach();
-			
-		}
+
+			if (left <= 0)
+				detach();
+
+		} else detach();
 		
 		return true;
 	}
 
 	@Override
 	public int totalIncomingDMG() {
+		if (target instanceof Hero && ((Hero) target).subClass == HeroSubClass.PLAGUEGOD) return 0;
 		int total = 0;
 		for (int i = (int)Math.ceil(left); i > 0; i--){
 			total += i/3 + 1;

@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StenchGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
@@ -1425,7 +1426,13 @@ public abstract class Mob extends Char {
 	public boolean reset() {
 		return false;
 	}
-	
+
+	@Override
+	public boolean isImmune(Class effect) {
+		if (hero.hasTalent(Talent.PLAGUE_EUCHARIST) && effect == ToxicGas.class) return alignment != Alignment.ENEMY;
+		return super.isImmune(effect);
+	}
+
 	public void beckon( int cell ) {
 		
 		notice();

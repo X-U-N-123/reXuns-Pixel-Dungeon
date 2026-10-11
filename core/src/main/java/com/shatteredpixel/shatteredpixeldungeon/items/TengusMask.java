@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Capitalism;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hypnosis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MobDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Phantom;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RockFallBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TrapChoose;
@@ -103,36 +104,26 @@ public class TengusMask extends Item {
 		curUser.subClass = way;
 		Talent.initSubclassTalents(curUser);
 
-		if (way == HeroSubClass.ASSASSIN && curUser.invisible > 0){
-			Buff.affect(curUser, Preparation.class);
-		}
-
-		if (way == HeroSubClass.PHANTOM){
-			ActionIndicator.setAction(Buff.affect(curUser, Phantom.class));
-		}
-
-		if (way == HeroSubClass.WAVECHASER){
-			ActionIndicator.setAction(Buff.affect(curUser, WhirlpoolBuff.class));
-		}
-
-		if (way == HeroSubClass.TRAPPER){
-            ActionIndicator.setAction(Buff.affect(curUser, TrapChoose.class));
-		}
-
-		if (way == HeroSubClass.ROCKSY){
-			Buff.affect(curUser, RockFallBuff.class);
-		}
-
-        if (way == HeroSubClass.INCUBUS){
-            ActionIndicator.setAction(Buff.affect(curUser, Hypnosis.class));
-        }
-
-		if (way == HeroSubClass.CAPITALIST){
-			ActionIndicator.setAction(Buff.affect(curUser, Capitalism.class));
-		}
-
-		if (way == HeroSubClass.DISGUISER){
-			ActionIndicator.setAction(Buff.affect(curUser, MobDisguise.class));
+		switch (way){
+			case ASSASSIN:
+				if (curUser.invisible > 0) Buff.affect(curUser, Preparation.class); break;
+			case PHANTOM:
+				ActionIndicator.setAction(Buff.affect(curUser, Phantom.class)); break;
+			case WAVECHASER:
+				ActionIndicator.setAction(Buff.affect(curUser, WhirlpoolBuff.class)); break;
+			case TRAPPER:
+				ActionIndicator.setAction(Buff.affect(curUser, TrapChoose.class)); break;
+			case ROCKSY:
+				Buff.affect(curUser, RockFallBuff.class); break;
+			case INCUBUS:
+				ActionIndicator.setAction(Buff.affect(curUser, Hypnosis.class)); break;
+			case PLAGUEGOD:
+				if (curUser.buff(Poison.class) != null) curUser.needsIncomingDOTUpdate = true; break;
+			case CAPITALIST:
+				ActionIndicator.setAction(Buff.affect(curUser, Capitalism.class)); break;
+			case DISGUISER:
+				ActionIndicator.setAction(Buff.affect(curUser, MobDisguise.class)); break;
+			default: break;
 		}
 		
 		curUser.sprite.operate( curUser.pos );

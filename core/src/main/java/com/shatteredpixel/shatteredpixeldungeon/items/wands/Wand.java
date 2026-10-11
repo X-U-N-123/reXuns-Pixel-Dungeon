@@ -751,10 +751,6 @@ public abstract class Wand extends Item {
 		if (Dungeon.hero.buff(MobDisguise.class) != null) Dungeon.hero.buff(MobDisguise.class).discover();
 		updateQuickslot();
 
-		Blob gas = Dungeon.level.blobs.get(ToxicGas.class);
-		if (Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 2
-				&& gas != null && gas.volume > 0 && gas.cur[Dungeon.hero.pos] > 0) timeModifier /= 1.12f;
-
 		if (modify == Modification.SPARROW) {
 			timeModifier *= 0.4f;
 			decreaseModDurability();

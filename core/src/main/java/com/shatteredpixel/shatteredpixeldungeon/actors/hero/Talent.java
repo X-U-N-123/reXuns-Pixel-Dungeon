@@ -29,7 +29,6 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AcidRain;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
@@ -53,7 +52,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MobDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Pulse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
@@ -1048,14 +1046,6 @@ public enum Talent {
 		if (Dungeon.level.map[hero.pos] == Terrain.EMBERS && talent == REKINDLED_EMBER && hero.buff(Burning.class) != null)
 			Buff.detach(hero, Burning.class);
 
-		if (talent == HOMEMADE_DRUG && hero.pointsInTalent(talent) >= 2)
-			Buff.affect(hero, HomemadeDrugTracker.class);
-
-		if (talent == ACID_RAIN) {
-			AcidRain acid = Buff.affect(hero, AcidRain.class);
-			if (hero.pointsInTalent(talent) == 1) ActionIndicator.setAction(acid);
-		}
-
 		if (talent == CHARISMA && hero.pointsInTalent(talent) >= 3) {
 			for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
 				ScrollOfSirensSong.Enthralled buff = m.buff(ScrollOfSirensSong.Enthralled.class);
@@ -1157,22 +1147,6 @@ public enum Talent {
 
 	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}}
 	public static class NatureBerriesDropped extends CounterBuff{{revivePersists = true;}}
-	public static class HomemadeDrugTracker extends Buff {
-		@Override
-		public boolean act(){
-			if (((Hero)target).pointsInTalent(HOMEMADE_DRUG) < 2){ //to prevent player get free boost from elixir of amnesia
-				detach();
-			} else if (target.buff(Poison.class) == null){
-				Buff.affect(target, Poison.class);
-			}
-			spend(TICK);
-			return true;
-		}
-		@Override
-		public void spend(float time){
-			super.spend(time);
-		}
-	}
 
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
 		if (hero.hasTalent(HEARTY_MEAL)){
