@@ -93,7 +93,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 			boolean wasHardened = w.enchantHardened;
 			boolean hadCursedEnchant = w.hasCurseEnchant();
 			boolean hadGoodEnchant = w.hasGoodEnchant();
-			if (Random.Int(4) < curUser.pointsInTalent(Talent.DURABLE_MODIFIES)
+			if (Random.Int(5) < curUser.pointsInTalent(Talent.DURABLE_MODIFIES)
 					&& curUser.heroClass != HeroClass.ENGINEER)
 				((Weapon) item).enchantHardened = true;
 
@@ -117,7 +117,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 			boolean hadCursedGlyph = a.hasCurseGlyph();
 			boolean hadGoodGlyph = a.hasGoodGlyph();
 
-			if (Random.Int(4) < curUser.pointsInTalent(Talent.DURABLE_MODIFIES)
+			if (Random.Int(5) < curUser.pointsInTalent(Talent.DURABLE_MODIFIES)
 					&& curUser.heroClass != HeroClass.ENGINEER)
 				((Armor) item).glyphHardened = true;
 

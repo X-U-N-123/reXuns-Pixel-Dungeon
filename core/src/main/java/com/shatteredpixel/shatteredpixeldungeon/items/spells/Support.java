@@ -49,7 +49,7 @@ public class Support extends Spell {
     @Override
     protected void onCast(Hero hero) {
         if (hero.buff(Collapse.class) != null) {
-            hero.buff(Collapse.class).incTotalTime(-201);
+            hero.buff(Collapse.class).incTotalTime(-251);
             hero.spendAndNext(1f);
             Catalog.countUse(getClass());
             GLog.p(Messages.get(this, "support"));
@@ -80,7 +80,7 @@ public class Support extends Spell {
 
     @Override
     public int value() {
-        return (int)(40 * (quantity/(float) Recipe.OUT_QUANTITY));
+        return (int)(30 * (quantity/(float) Recipe.OUT_QUANTITY));
     }
 
     @Override

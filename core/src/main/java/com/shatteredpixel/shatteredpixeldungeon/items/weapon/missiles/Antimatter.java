@@ -176,4 +176,9 @@ public class Antimatter extends MissileWeapon{
     public float durabilityPerUse(int level) {
         return MAX_DURABILITY; //always break when used
     }
+
+    @Override
+    protected int usesToID() {
+        return 1;
+    }
 }

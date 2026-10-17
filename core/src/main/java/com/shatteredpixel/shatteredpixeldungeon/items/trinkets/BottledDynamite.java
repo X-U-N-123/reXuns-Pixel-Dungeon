@@ -53,7 +53,7 @@ public class BottledDynamite extends Trinket {
 		if (level == -1){
 			return 0f;
 		} else {
-			return 0.1f + 0.1f*level;
+			return 0.075f * (1+level);
 		}
 	}
 }

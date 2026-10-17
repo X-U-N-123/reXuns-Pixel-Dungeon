@@ -37,9 +37,7 @@ public class BlindingDart extends TippedDart {
 	public int proc(Char attacker, Char defender, int damage) {
 
 		//when processing charged shot, only blind enemies
-		if (!processingChargedShot || attacker.alignment != defender.alignment) {
-			Buff.affect(defender, Blindness.class, Blindness.DURATION);
-		}
+		Buff.affect(defender, Blindness.class, Blindness.DURATION);
 		
 		return super.proc(attacker, defender, damage);
 	}

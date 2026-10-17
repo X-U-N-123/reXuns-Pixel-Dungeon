@@ -37,12 +37,9 @@ public class RotDart extends TippedDart {
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
 
-		//when processing charged shot, only corrode enemies
-		if (processingChargedShot && attacker.alignment == defender.alignment) {
-			//do nothing
-		} else if (defender.properties().contains(Char.Property.BOSS)
+		if (defender.properties().contains(Char.Property.BOSS)
 				|| defender.properties().contains(Char.Property.MINIBOSS)){
-			Buff.affect(defender, Corrosion.class).set(5f, Dungeon.scalingDepth()/3, attacker.getClass());
+			Buff.affect(defender, Corrosion.class).set(8f, Dungeon.scalingDepth()/2, attacker.getClass());
 		} else {
 			Buff.affect(defender, Corrosion.class).set(10f, Dungeon.scalingDepth(), attacker.getClass());
 		}

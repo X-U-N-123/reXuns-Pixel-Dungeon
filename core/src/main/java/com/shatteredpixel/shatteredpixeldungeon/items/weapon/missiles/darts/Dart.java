@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -40,7 +39,6 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -156,15 +154,9 @@ public class Dart extends MissileWeapon {
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
-		if (bow != null && !processingChargedShot){
-			damage = bow.proc(attacker, defender, damage);
-		}
+		if (bow != null) damage = bow.proc(attacker, defender, damage);
 
-		int dmg = super.proc(attacker, defender, damage);
-		if (!processingChargedShot) {
-			processChargedShot(defender, damage);
-		}
-		return dmg;
+		return super.proc(attacker, defender, damage);
 	}
 
 	@Override
@@ -177,39 +169,7 @@ public class Dart extends MissileWeapon {
 	protected void onThrow(int cell) {
 		updateCrossbow();
 		//we have to set this here, as on-hit effects can move the target we aim at
-		chargedShotPos = cell;
 		super.onThrow(cell);
-	}
-
-	protected boolean processingChargedShot = false;
-	private int chargedShotPos;
-	protected void processChargedShot( Char target, int dmg ){
-		//don't update xbow here, as dart may be the active weapon atm
-		processingChargedShot = true;
-		if (chargedShotPos != -1 && bow != null && Dungeon.hero.buff(KindOfCrossbow.ChargedShot.class) != null) {
-			PathFinder.buildDistanceMap(chargedShotPos, Dungeon.level.passable, 3);
-			//necessary to clone as some on-hit effects use Pathfinder
-			int[] distance = PathFinder.distance.clone();
-			for (Char ch : Actor.chars()){
-				if (ch == target){
-					Actor.add(new Actor() {
-						{ actPriority = VFX_PRIO; }
-						@Override
-						protected boolean act() {
-							if (!ch.isAlive()){
-								bow.onAbilityKill(Dungeon.hero, ch);
-							}
-							Actor.remove(this);
-							return true;
-						}
-					});
-				} else if (distance[ch.pos] != Integer.MAX_VALUE){
-					proc(Dungeon.hero, ch, dmg);
-				}
-			}
-		}
-		chargedShotPos = -1;
-		processingChargedShot = false;
 	}
 
 	@Override

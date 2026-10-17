@@ -1358,7 +1358,7 @@ public abstract class Mob extends Char {
 		//bottled dynamite logic
 		if (Random.Float() <= BottledDynamite.dropBombChance() && Regeneration.regenOn()
 				&& (hero.buff(Talent.RejuvenatingStepsFurrow.class) == null || hero.buff(Talent.RejuvenatingStepsFurrow.class).count() < 200)){
-			if (Random.Int(10) == 0) new Bomb.ConjuredBomb().explode(pos);
+			if (Random.Int(8) == 0) new Bomb.ConjuredBomb().explode(pos);
 			else Dungeon.level.drop(new Bomb(), pos).sprite.drop();
 			Buff.count(hero, Talent.RejuvenatingStepsFurrow.class, 2);
 		}
