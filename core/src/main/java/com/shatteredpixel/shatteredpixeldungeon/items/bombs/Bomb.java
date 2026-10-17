@@ -165,7 +165,7 @@ public class Bomb extends Item {
 		//We're blowing up, so no need for a fuse anymore.
 		if (fuse != null) {
 			fuse.snuff();
-		this.fuse = null;
+			fuse = null;
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
@@ -242,17 +242,17 @@ public class Bomb extends Item {
 				if (ch.alignment == Char.Alignment.ALLY || !grenadierThrown)
 					dmg -= ch.drRoll();
 
-				if (curUser.hasTalent(Talent.EXPLOSION_PROOF) && grenadierThrown
+				if (Dungeon.hero.hasTalent(Talent.EXPLOSION_PROOF) && grenadierThrown
 						&& ch.alignment == Char.Alignment.ALLY)
 					dmg /= 2;
 
-				MultiTool tool = curUser.belongings.getItem(MultiTool.class);
-				if (tool == null && curUser.belongings.weapon() instanceof MultiTool)
-					tool = (MultiTool) curUser.belongings.weapon();
+				MultiTool tool = Dungeon.hero.belongings.getItem(MultiTool.class);
+				if (tool == null && Dungeon.hero.belongings.weapon() instanceof MultiTool)
+					tool = (MultiTool) Dungeon.hero.belongings.weapon();
 
 				if (tool != null && tool.enchantment != null && ch.alignment != Char.Alignment.ALLY)
-					if (Random.Float() < curUser.pointsInTalent(Talent.MAGICAL_EXPLOSION) * 0.3f)
-						dmg = tool.enchantment.proc(tool, curUser, ch, dmg);
+					if (Random.Float() < Dungeon.hero.pointsInTalent(Talent.MAGICAL_EXPLOSION) * 0.3f)
+						dmg = tool.enchantment.proc(tool, Dungeon.hero, ch, dmg);
 
 				if (dmg > 0) ch.damage(dmg, this);
 				
@@ -268,7 +268,7 @@ public class Bomb extends Item {
 			if (terrainAffected) {
 				Dungeon.observe();
 			}
-			if (shockwaveProc) Buff.prolong(curUser, ShockwaveCooldown.class, 50);
+			if (shockwaveProc) Buff.prolong(Dungeon.hero, ShockwaveCooldown.class, 50);
 		}
 	}
 

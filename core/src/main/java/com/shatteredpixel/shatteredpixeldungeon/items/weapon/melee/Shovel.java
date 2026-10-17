@@ -26,10 +26,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WhirlpoolBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -298,12 +296,12 @@ public class Shovel extends MeleeWeapon {
 				case 3:
 					curUser.buff(WhirlpoolBuff.class).decreaseCD(5);
 				case 2:
-					Buff.prolong(curUser, Recharging.class, 4f);
-					ArtifactRecharge recharge = Buff.affect(curUser, ArtifactRecharge.class).set(4f);
-					recharge.ignoreHolyTome = false;
-					recharge.ignoreHornOfPlenty = false;
+                    //trace a ballistica to our target (which will also extend past them)
+                    Ballistica trajectory = new Ballistica(c.pos, 2*c.pos - curUser.pos, Ballistica.PROJECTILE);
+                    //knock them back along that ballistica
+                    WandOfBlastWave.throwChar(c, trajectory, 2, true, true, curUser);
 				case 1:
-					Buff.prolong(c, Vertigo.class, 5f);
+					Buff.prolong(c, Vertigo.class, 4f);
 			}
 		}
 	}
