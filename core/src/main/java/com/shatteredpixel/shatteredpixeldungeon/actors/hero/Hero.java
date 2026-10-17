@@ -181,6 +181,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BladeOfMimic;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Flail;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Futsunomitama;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.HeavyFlail;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.HiddenBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.KindOfCrossbow;
@@ -3186,6 +3187,8 @@ public class Hero extends Char {
 	public boolean isImmune(Class effect){
 		if (effect == ToxicGas.class && subClass == HeroSubClass.PLAGUEGOD) return true;
 		if (effect == StenchGas.class && hasTalent(Talent.CORPSE_DECAY))    return true;
+		if ((belongings.weapon() instanceof Futsunomitama || belongings.secondWep() instanceof Futsunomitama)
+				&& effect == Electricity.class) return true;
 
 		MobDisguise disguise = buff(MobDisguise.class);
 		if (disguise != null && disguise.disguiseCls() != null) {

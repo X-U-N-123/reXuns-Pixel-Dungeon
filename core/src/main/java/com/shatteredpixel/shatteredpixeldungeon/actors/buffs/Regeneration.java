@@ -32,7 +32,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChaoticCenser;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
 import com.shatteredpixel.shatteredpixeldungeon.levels.LastLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
-import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.watabou.utils.Bundle;
 
 public class Regeneration extends Buff {
@@ -44,6 +43,7 @@ public class Regeneration extends Buff {
 	}
 
 	private float partialRegen = 0f;
+	int chaliceProc = 0;
 
 	private static final float REGENERATION_DELAY = 10; //1HP every 10 turns
 	
@@ -67,6 +67,15 @@ public class Regeneration extends Buff {
 					if (target.HP >= regencap()) {
 						((Hero) target).resting = false;
 						partialRegen = 0;
+					}
+
+					ChaliceOfBlood.chaliceRegen chalice = target.buff(ChaliceOfBlood.chaliceRegen.class);
+					if (target.buff(MagicImmune.class) != null && chalice != null && !chalice.isCursed()){
+						chaliceProc ++;
+						if (chaliceProc >= 10 + 2*chalice.itemLevel()){
+							chaliceProc -= 10 + 2*chalice.itemLevel();
+							Talent.onArtifactUsed((Hero)target);
+						}
 					}
 				}
 
@@ -99,30 +108,33 @@ public class Regeneration extends Buff {
 	}
 
 	public static final String PARTIAL_REGEN = "partial_regen";
+	public static final String CHALICE_PROC = "chalice_proc";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(PARTIAL_REGEN, partialRegen);
+		bundle.put(CHALICE_PROC, chaliceProc);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		partialRegen = bundle.getFloat(PARTIAL_REGEN);
+		if (bundle.contains(CHALICE_PROC)) chaliceProc = bundle.getInt(CHALICE_PROC);
 	}
 
 	public float regenDelay(){
 
 		boolean chaliceCursed = false;
 		int chaliceLevel = -1;
-        ChaliceOfBlood.chaliceRegen regen = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class);
+        ChaliceOfBlood.chaliceRegen regen = target.buff(ChaliceOfBlood.chaliceRegen.class);
 		if (target.buff(MagicImmune.class) == null) {
 			if (regen != null) {
 				chaliceCursed = regen.isCursed();
 				chaliceLevel = regen.itemLevel();
-			} else if (Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class) != null
-			&& Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class).artifact() instanceof ChaliceOfBlood) {
+			} else if (target.buff(SpiritForm.SpiritFormBuff.class) != null
+					&& target.buff(SpiritForm.SpiritFormBuff.class).artifact() instanceof ChaliceOfBlood) {
 				chaliceLevel = SpiritForm.artifactLevel();
 			}
 		}
@@ -142,7 +154,7 @@ public class Regeneration extends Buff {
 		if (target.buff(LockedFloor.class) == null) {
 			delay /= SaltCube.healthRegenMultiplier();
 		}
-		if (Dungeon.hero.hasTalent(Talent.STEALTH_METABOLISM) && Dungeon.hero.invisible > 0){
+		if (Dungeon.hero.hasTalent(Talent.STEALTH_METABOLISM) && target.invisible > 0){
 			delay /= 1+Dungeon.hero.pointsInTalent(Talent.STEALTH_METABOLISM)/3f;
 		}
 		if (Dungeon.hero.hasTalent(Talent.INTACT_SEAL) && Dungeon.hero.heroClass != HeroClass.WARRIOR){

@@ -60,7 +60,7 @@ import java.util.HashSet;
 public class Ratmogrify extends ArmorAbility {
 
 	{
-		baseChargeUse = 40;
+		baseChargeUse = 50;
 	}
 
 	//this is sort of hacky, but we need it to know when to use alternate name/icon for heroic energy
@@ -231,7 +231,7 @@ public class Ratmogrify extends ArmorAbility {
 			return original;
 		}
 
-		private float timeLeft = 6f;
+		private float timeLeft = 10f;
 
 		@Override
 		protected boolean act() {

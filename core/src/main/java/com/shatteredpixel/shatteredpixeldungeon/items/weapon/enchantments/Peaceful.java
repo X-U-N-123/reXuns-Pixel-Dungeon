@@ -21,13 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments;
 
-import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfConcealment;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.watabou.utils.Random;
@@ -44,14 +44,15 @@ public class Peaceful extends Weapon.Enchantment {
             // lvl 1 ~ 27.2%
             // lvl 2 ~ 33.3%
             float procChance = (level+2f)/(level+10f) * procChanceMultiplier(attacker);
+            float concealTime = 0;
 
             if (defender instanceof Mob){
 
                 if (((Mob)defender).state == ((Mob)defender).HUNTING && Random.Float() < procChance){
                     ((Mob) defender).clearEnemy();
-                    ((Mob) defender).beckon(Dungeon.level.randomDestination(defender));
-                    defender.sprite.showLost(); //for unknown reason, it cannot show lost emoicon correctly
                     procChance --;
+
+                    concealTime += 3;
                 }
                 if (((Mob)defender).state == ((Mob)defender).WANDERING && Random.Float() < procChance && !defender.isImmune(Sleep.class)){
                     ((Mob) defender).state = ((Mob) defender).SLEEPING;
@@ -59,7 +60,12 @@ public class Peaceful extends Weapon.Enchantment {
                 }
                 if (((Mob)defender).state == ((Mob)defender).SLEEPING && Random.Float() < procChance && !defender.isImmune(Sleep.class)){
                     Buff.affect(defender, MagicalSleep.class);
+                    procChance --;
+
+                    if (procChance > 0) concealTime += procChance;
                 }
+                if (concealTime > 0) Buff.prolong(attacker, ElixirOfConcealment.Conceal.class, concealTime);
+
                 Buff.affect(defender, PeacefulTracker.class);
             }
         }

@@ -47,12 +47,11 @@ public class Venomous extends Weapon.Enchantment {
 			//delays the poison's damage by 3 turns if the enemy had no poison on them already
 			Corrosion corrosion = defender.buff(Corrosion.class);
 			if (corrosion == null) {
-				corrosion = Buff.affect(defender, Corrosion.class);
-				corrosion.set(1, Math.round(powerMulti), attacker.getClass());
+				Buff.affect(defender, Corrosion.class).set(1, Math.round(powerMulti), attacker.getClass());
 				corrosion = defender.buff(Corrosion.class);
 			}
 			if (corrosion != null)
-				corrosion.extend((level / 2f) + 3);
+				corrosion.extend(level / 3 + 2);
 
 			CellEmitter.center(defender.pos).burst(CorrosionParticle.SPLASH, 5);
 

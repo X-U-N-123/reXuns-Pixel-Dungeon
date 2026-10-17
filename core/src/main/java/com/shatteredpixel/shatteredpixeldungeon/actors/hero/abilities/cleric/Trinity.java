@@ -259,6 +259,8 @@ public class Trinity extends ArmorAbility {
 						//Rings and the Chalice specifically get their passive effects for 20 turns
 						if (spiritForm instanceof Ring || spiritForm instanceof ChaliceOfBlood) {
 							Buff.prolong(Dungeon.hero, SpiritForm.SpiritFormBuff.class, SpiritForm.SpiritFormBuff.DURATION).setEffect(spiritForm);
+
+							if (spiritForm instanceof ChaliceOfBlood) Talent.onArtifactUsed(Dungeon.hero);
 							Dungeon.hero.spendAndNext(1f);
 						} else {
 							SpiritForm.applyActiveArtifactEffect(armor, (Artifact) spiritForm);
