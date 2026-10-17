@@ -40,8 +40,8 @@ public class Collapse extends Buff {
     }
 
     private int totalTime = 0;
-    private final int timePerLevel = 500;
-    private final int[] hintTime = new int[]{10, 50, 100, 200, 300};
+    private static final int timePerLevel = 500;
+    private static final int[] hintTime = new int[]{10, 50, 100, 200, 300};
 
     @Override
     public String iconTextDisplay() {
@@ -60,30 +60,40 @@ public class Collapse extends Buff {
 
     @Override
     public boolean act() {
-        int magnitudeBefore = 0;
-        for (int i : hintTime) {
-            if (timeRemain() <= i) magnitudeBefore ++;
+
+        if (Dungeon.level.locked || Dungeon.branch != 0){
+            spend(TICK);
+            return true;
         }
-        if (Regeneration.regenOn()) totalTime += TICK;
+
+        int magnitudeBefore = 0;
+        for (int i : hintTime) if (timeRemain() <= i) magnitudeBefore ++;
+
+        totalTime ++;
         spend(TICK);
+
         if (timeRemain() < timePerLevel){
             int magnitude = 0;
-            for (int i : hintTime) {
-                if (timeRemain() <= i) magnitude ++;
-            }
+            for (int i : hintTime) if (timeRemain() <= i) magnitude ++;
+
             if (magnitude > magnitudeBefore){
                 GLog.w(Messages.get(this, "danger"+ (magnitude-1) ));
-                Sample.INSTANCE.play(Assets.Sounds.ROCKS, magnitude * 0.2f);
-                GameScene.shake(magnitude, magnitude * 0.2f);
+                Sample.INSTANCE.play(Assets.Sounds.ROCKS, magnitude + 0.3f);
+                GameScene.shake(magnitude, magnitude + 0.3f);
                 ((Hero)target).interrupt();
             }
         }
         if (totalTime % timePerLevel == 0){
             GLog.n(Messages.get(this, "collapse", totalTime / timePerLevel));
-            if (timeRemain() == 0) Sample.INSTANCE.play(Assets.Sounds.ROCKS);
-            else                   Sample.INSTANCE.play(Assets.Sounds.ROCKS, 0.4f, 0.7f);
+            if (timeRemain() == 0) {
+                Sample.INSTANCE.play(Assets.Sounds.ROCKS);
+                GameScene.shake(3, 0.5f);
+            } else {
+                Sample.INSTANCE.play(Assets.Sounds.ROCKS, 0.5f, 0.7f);
+                GameScene.shake(2, 0.3f);
+            }
         }
-        if (!canReturnTo(Dungeon.depth)) {
+        if (!canReturnTo(Dungeon.depth))
             if (Dungeon.bossLevel() || Dungeon.branch == 1) {
                 target.damage(target.HT / 10, this);
                 if (!target.isAlive()){
@@ -92,9 +102,8 @@ public class Collapse extends Buff {
                     Dungeon.fail( CollapseDieTracker.class );
                     GLog.n( Messages.get(CollapseDieTracker.class, "ondeath") );
                 }
-            }
-            else Chasm.heroFall(target.pos);
-        }
+            } else Chasm.heroFall(target.pos);
+
         return true;
     }
 

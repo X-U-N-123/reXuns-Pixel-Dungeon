@@ -69,7 +69,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetributio
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
-import com.shatteredpixel.shatteredpixeldungeon.items.spells.Support;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlast;
@@ -140,10 +139,6 @@ public class VaultLevel extends CityLevel {
 		for (int i = 0; i < 5 + Math.ceil(customDec/2f); i++) addItemToSpawn(createConsumabe(0));
 		for (int i = 0; i < 3; i++)
 			addItemToSpawn(Generator.randomUsingDefaults(Generator.Category.FOOD));
-		if (Dungeon.isChallenged(Challenges.NO_RETURN)){
-			addItemToSpawn(new Support());
-			addItemToSpawn(new Support());
-		}
 
 		return super.build();
 	}

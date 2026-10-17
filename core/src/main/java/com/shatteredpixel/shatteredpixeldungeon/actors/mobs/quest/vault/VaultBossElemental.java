@@ -33,7 +33,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Collapse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
@@ -426,8 +425,6 @@ public class VaultBossElemental extends Mob {
 		if (dmgTaken > 0) {
 			envAttackCooldown -= dmgTaken/24;
 			spAttackCooldown -= dmgTaken/12;
-			if (Dungeon.hero.buff(Collapse.class) != null)
-				Dungeon.hero.buff(Collapse.class).incTotalTime(-dmgTaken);
 		}
 
 		if (HP <= (curbracket-1)*hpBracket){
@@ -691,7 +688,7 @@ public class VaultBossElemental extends Mob {
 			GameScene.add(Blob.seed(cell+i, 2, Fire.class));
 
 			Char ch = Actor.findChar(cell+i);
-			if (ch != null && !(ch instanceof VaultBossElemental)){
+			if (ch != null && !(ch instanceof VaultBossElemental) && !ch.isImmune(Burning.class)){
 				//at this depth fire deals ~32 damage, already loads
 				Buff.affect(ch, Burning.class).reignite(ch);
 				if (ch == Dungeon.hero){
@@ -805,7 +802,7 @@ public class VaultBossElemental extends Mob {
 					if (Dungeon.level.insideMap(cells[i]+j*direction) && !Dungeon.level.solid[cells[i]+j*direction]) {
 						CellEmitter.get(cells[i]+j*direction).burst(FlameParticle.FACTORY, 10);
 						Char ch = Actor.findChar(cells[i]+j*direction);
-						if (ch != null && !(ch instanceof VaultBossElemental)){
+						if (ch != null && !(ch instanceof VaultBossElemental) && !ch.isImmune(Burning.class)){
 							Buff.affect(ch, Burning.class).reignite(ch, 5); //~20 effective damage
 							if (ch == Dungeon.hero){
 								Sample.INSTANCE.play(Assets.Sounds.BURNING);
@@ -958,7 +955,8 @@ public class VaultBossElemental extends Mob {
 				if (Dungeon.level.trueDistance(cell, startPos) <= distance){
 					CellEmitter.get(cell).burst(MagicMissile.WhiteParticle.FACTORY, 10);
 					Char ch = Actor.findChar(cell);
-					if (ch != null && !(ch instanceof VaultBossElemental) && ch.buff(FrostResist.class) == null){
+					if (ch != null && !(ch instanceof VaultBossElemental)
+							&& ch.buff(FrostResist.class) == null && !ch.isImmune(Frost.class)){
 						ch.damage(Random.NormalIntRange(10, 15), new Frost());
 						Buff.affect(ch, Frost.class, 5f);
 						Buff.affect(ch, FrostResist.class);
@@ -1114,7 +1112,8 @@ public class VaultBossElemental extends Mob {
 				for (Integer cell : cells){
 					CellEmitter.get(cell).burst(MagicMissile.WhiteParticle.FACTORY, 10);
 					Char ch = Actor.findChar(cell);
-					if (ch != null && !(ch instanceof VaultBossElemental) && ch.buff(FrostResist.class) == null){
+					if (ch != null && !(ch instanceof VaultBossElemental)
+							&& ch.buff(FrostResist.class) == null && !ch.isImmune(Frost.class)){
 						Buff.affect(ch, Frost.class, 5f);
 						Buff.affect(ch, FrostResist.class);
 						if (ch == Dungeon.hero){
@@ -1274,7 +1273,8 @@ public class VaultBossElemental extends Mob {
 
 		for (int c : affectedCells){
 			Char ch = Actor.findChar(c);
-			if (ch != null && !(ch instanceof VaultBossElemental) && ch.buff(ShockResist.class) == null){
+			if (ch != null && !(ch instanceof VaultBossElemental)
+					&& ch.buff(ShockResist.class) == null && !ch.isImmune(Electricity.class)){
 				ch.damage(Random.NormalIntRange(20, 30), new Electricity());
 				Buff.prolong(ch, Paralysis.class, 1f);
 				Buff.affect(ch, ShockResist.class);
@@ -1455,6 +1455,7 @@ public class VaultBossElemental extends Mob {
 		}
 
 		private void shockChar(Char ch){
+			if (ch.isImmune(Electricity.class)) return;
 			ch.damage(Random.NormalIntRange(10, 15), new Electricity());
 			Buff.prolong(ch, Paralysis.class, 1f);
 			Buff.affect(ch, ShockResist.class);
