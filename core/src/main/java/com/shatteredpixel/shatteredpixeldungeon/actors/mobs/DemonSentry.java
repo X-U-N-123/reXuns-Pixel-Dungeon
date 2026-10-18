@@ -118,7 +118,7 @@ public class DemonSentry extends Mob {
 
 		if (toCall != null){
 			toCall.beckon(enemy.pos);
-			Buff.affect(toCall, Haste.class, 3f);
+			Buff.affect(toCall, Haste.class, 5);
 
 			sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.3f, 3);
 			Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);

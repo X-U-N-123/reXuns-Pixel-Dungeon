@@ -164,23 +164,18 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.AssassinsBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BattleAxe;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Bayonet;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BladeOfUnreal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BoneSpike;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Canopy;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Chainwhip;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Chixiao;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crabclaw;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crystalsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Cudgel;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.DMdrill;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dagger;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Daggeraxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Darkgoldsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Darknesssword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dirk;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Doublesword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dwarvessword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Erlangknife;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Etherealsword;
@@ -198,13 +193,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.HandAxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Havoc;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.HeavyFlail;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.HiddenBlade;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Hoe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.HuntKnife;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Ironbar;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Jieniu;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Jiewan;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Jingubang;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Katana;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.KiteShield;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Knife;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Lightsword;
@@ -215,18 +207,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Longsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Mace;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Miaoblade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MultiTool;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Nunchaku;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.PoisonScythe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Quarterstaff;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Rake;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Rapier;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Ripperclaw;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Roguedagger;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicBlade;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sai;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scythe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Shangfang;
@@ -249,7 +237,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Windblade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Wolftailgrassspear;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WoodSword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WornShortsword;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Zhouyi;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.ZhugeCrossbow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Antimatter;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Bolas;
@@ -374,11 +361,11 @@ public class Generator {
 		//game has two decks of 35 items for overall category probs
 		//one deck has a ring and extra armor, the other has an artifact and extra thrown weapon
 		//Note that pure random drops only happen as part of levelgen atm, so no seed is needed here
-		public float firstProb;
-		public float secondProb;
-		public Class<? extends Item> superClass;
+		public final float firstProb;
+		public final float secondProb;
+		public final Class<? extends Item> superClass;
 		
-		private Category( float firstProb, float secondProb, Class<? extends Item> superClass ) {
+		Category( float firstProb, float secondProb, Class<? extends Item> superClass ) {
 			this.firstProb = firstProb;
 			this.secondProb = secondProb;
 			this.superClass = superClass;
@@ -387,7 +374,7 @@ public class Generator {
 		//some generator categories can have ordering within that category as well
 		// note that sub category ordering doesn't need to always include items that belong
 		// to that categories superclass, e.g. bombs are ordered within thrown weapons
-		private static HashMap<Class, ArrayList<Class>> subOrderings = new HashMap<>();
+		private static final HashMap<Class, ArrayList<Class>> subOrderings = new HashMap<>();
 		static {
 			subOrderings.put(Trinket.class, new ArrayList<>(Arrays.asList(Trinket.class, TrinketCatalyst.class)));
 			subOrderings.put(MissileWeapon.class, new ArrayList<>(Arrays.asList(MissileWeapon.class, Bomb.class)));
@@ -540,17 +527,17 @@ public class Generator {
 					Dirk.class,
 					Sickle.class,
 					Wicker.class,
-					Nunchaku.class,
-					Vineshield.class,
+					//Nunchaku.class,
+					//Vineshield.class,
 					Crabclaw.class,
 					Jiewan.class,
 					Smallrunicblade.class,
 					Havoc.class,
-					StoneHammer.class,
+					//StoneHammer.class,
                     SleeveArrow.class,
 					Pickaxe.class,
 			};
-			WEP_T2.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0 };
+			WEP_T2.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,  0 };
 			WEP_T2.probs = WEP_T2.defaultProbs.clone();
 			
 			WEP_T3.classes = new Class<?>[]{//16 Weapons
@@ -558,20 +545,20 @@ public class Generator {
 					Mace.class,
 					Scimitar.class,
 					RoundShield.class,
-					Sai.class,
+					//Sai.class,
 					Whip.class,
 					Daggeraxe.class,
-					Bayonet.class,
+					//Bayonet.class,
 					Roguedagger.class,
 					Shortrunicblade.class,
 					Knife.class,
 					Scythe.class,
 					BladeOfUnreal.class,
 					Windblade.class,
-					Zhouyi.class,
+					//Zhouyi.class,
 					HiddenBlade.class
 			};
-			WEP_T3.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+			WEP_T3.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
 			WEP_T3.probs = WEP_T3.defaultProbs.clone();
 			
 			WEP_T4.classes = new Class<?>[]{//16 Weapons
@@ -581,18 +568,18 @@ public class Generator {
 					RunicBlade.class,
 					AssassinsBlade.class,
 					Crossbow.class,
-					Katana.class,
+					//Katana.class,
 					Halberd.class,
 					KiteShield.class,
 					Twobroadaxe.class,
 					Wolftailgrassspear.class,
-					Hoe.class,
+					//Hoe.class,
 					Jieniu.class,
-					Crystalsword.class,
+					//Crystalsword.class,
 					Darkgoldsword.class,
 					Futsunomitama.class
 			};
-			WEP_T4.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+			WEP_T4.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
 			WEP_T4.probs = WEP_T4.defaultProbs.clone();
 			
 			WEP_T5.classes = new Class<?>[]{//15 Weapons
@@ -603,29 +590,29 @@ public class Generator {
 					Gauntlet.class,
 					WarScythe.class,
 					Chainwhip.class,
-					Ironbar.class,
+					//Ironbar.class,
 					Longassassinsblade.class,
 					Longrunicblade.class,
 					Greatknife.class,
-					Miaoblade.class,
+					//Miaoblade.class,
 					PoisonScythe.class,
 					Lightsword.class,
-					DMdrill.class,
+					//DMdrill.class,
 					Longinus.class
 			};
-			WEP_T5.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+			WEP_T5.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
 			WEP_T5.probs = WEP_T5.defaultProbs.clone();
 
 			WEP_T6.classes = new Class<?>[]{//16 Weapons
 					Greataxe.class,
 					Shangfang.class,
-					Doublesword.class,
+					//Doublesword.class,
 					Jingubang.class,
 					Etherealsword.class,
 					Darknesssword.class,
 					Ripperclaw.class,
-					Rake.class,
-					Canopy.class,
+					//Rake.class,
+					//Canopy.class,
 					Dwarvessword.class,
 					Erlangknife.class,
 					Greatrunicblade.class,
@@ -634,7 +621,7 @@ public class Generator {
 					ZhugeCrossbow.class,
 					Chixiao.class
 			};
-			WEP_T6.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+			WEP_T6.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
 			WEP_T6.probs = WEP_T6.defaultProbs.clone();
 
 			//see Generator.randomArmor
@@ -828,8 +815,8 @@ public class Generator {
 	};
 
 	private static boolean usingFirstDeck = false;
-	private static HashMap<Category,Float> defaultCatProbs = new LinkedHashMap<>();
-	private static HashMap<Category,Float> categoryProbs = new LinkedHashMap<>();
+	private static final HashMap<Category,Float> defaultCatProbs = new LinkedHashMap<>();
+	private static final HashMap<Category,Float> categoryProbs = new LinkedHashMap<>();
 
 	public static void fullReset() {
 		usingFirstDeck = Random.Int(2) == 0;
@@ -1171,12 +1158,12 @@ public class Generator {
 				if (cat == Category.ARTIFACT && probs.length != cat.defaultProbs.length){
 					int keyIDX = 9;
 					int j = 0;
-					for (int i = 0; i < probs.length; i++){
-						if (j == keyIDX){
+					for (float prob : probs) {
+						if (j == keyIDX) {
 							cat.probs[j] = 1;
 							j++;
 						}
-						cat.probs[j] = probs[i];
+						cat.probs[j] = prob;
 						j++;
 					}
 				}

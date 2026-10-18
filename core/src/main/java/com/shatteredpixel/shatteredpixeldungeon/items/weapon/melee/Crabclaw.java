@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -34,38 +35,37 @@ public class Crabclaw extends MeleeWeapon {
         hitSoundPitch = 1.1f;
 
         tier = 2;
-        DLY = 0.5f; //2x speed
+        DLY = 0.8f; //1.25x speed
     }
 
     @Override
     public int max(int lvl) {
-        return  Math.round(4f*(tier)) + //8 base, down from 15
-                lvl*(tier);             //+2 per level, down from +3
-    }
-
-    @Override
-    public String targetingPrompt() {
-        return Messages.get(this, "prompt");
+        return  4*(tier+1) +    //12 base, down from 15
+                lvl*(tier+1);   //scaling unchanged
     }
 
     @Override
     protected void duelistAbility(Hero hero, Integer target) {
-        //+(3+lvl) damage, roughly +60% base damage, +50% scaling
-        Sai.comboStrikeAbility(hero, target, this);
+        beforeAbilityUsed(hero, null);
+        //1 turn less as using the ability is instant
+        Buff.prolong(hero, Scimitar.SwordDance.class, 4+buffedLvl());
+        hero.sprite.operate(hero.pos);
+        hero.next();
+        afterAbilityUsed(hero);
     }
 
     @Override
     public String abilityInfo() {
-        int dmgBoost = levelKnown ? 3 + Math.round(1.5f*buffedLvl()) : 3;
         if (levelKnown){
-            return Messages.get(this, "ability_desc", augment.damageFactor(dmgBoost));
+            return Messages.get(this, "ability_desc", 5+buffedLvl());
         } else {
-            return Messages.get(this, "typical_ability_desc", augment.damageFactor(dmgBoost));
+            return Messages.get(this, "typical_ability_desc", 5);
         }
     }
 
-    public String upgradeAbilityStat(int level){
-        return "+" + augment.damageFactor(3 + Math.round(1.55f*level));
+    @Override
+    public String upgradeAbilityStat(int level) {
+        return Integer.toString(5+level);
     }
 
 }

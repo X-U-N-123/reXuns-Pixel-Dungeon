@@ -40,7 +40,8 @@ public class ToxicGas extends Blob implements Hero.Doom {
 	protected void evolve() {
 		super.evolve();
 
-		int damage;
+		int damage = 1 + Dungeon.scalingDepth()/5;
+		if (Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 2) damage ++;
 
 		Char ch;
 		int cell;
@@ -49,19 +50,14 @@ public class ToxicGas extends Blob implements Hero.Doom {
 			for (int j = area.top; j < area.bottom; j++){
 
 				cell = i + j*Dungeon.level.width();
-				damage = 1 + Dungeon.scalingDepth()/5;
 				ch = Actor.findChar( cell );
 
 				if (cur[cell] > 0 && ch != null) {
-					if (!ch.isImmune(getClass())){
-						if (ch.alignment == Char.Alignment.ENEMY && Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 2)
-							damage += Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) - 1;
-						ch.damage(damage, this);
-					}
-					if (ch instanceof Hero && ((Hero)ch).pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 2){
-						int shield = Math.min(Dungeon.hero.pointsInTalent(Talent.PLAGUE_EUCHARIST) - 1, ch.HT/2 - ch.shielding());
-						if (shield >= 0) Buff.affect(ch, Barrier.class).incShield(shield);
-					}
+					if (!ch.isImmune(getClass())) ch.damage(damage, this);
+
+					else if (ch instanceof Hero && ch.shielding() < ch.HT / 2
+							&& ((Hero)ch).pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 3)
+						Buff.affect(ch, Barrier.class).incShield(1);
 				}
 			}
 		}
