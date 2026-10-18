@@ -24,9 +24,11 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Mucus;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SlimeSprite;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 public class Slime extends Mob {
@@ -40,7 +42,7 @@ public class Slime extends Mob {
 		EXP = 4;
 		maxLvl = 9;
 
-		loot = new Mucus();
+		loot = new Mucus().quantity(1);
 		lootChance = 0.2f; //by default, see lootChance()
 
 		useParry = true;
@@ -70,14 +72,44 @@ public class Slime extends Mob {
 
 	@Override
 	public float lootChance(){
-		//each drop makes future drops 1/6 as likely
-		// so loot chance looks like: 1/5, 1/30, 1/180, 1/1080, etc.
-		return super.lootChance() * (float)Math.pow(1/6f, Dungeon.LimitedDrops.SLIME_WEP.count);
+		return super.lootChance() * (3 - Dungeon.LimitedDrops.SLIME_WEP.count) / 3;
 	}
 	
 	@Override
 	public Item createLoot() {
 		Dungeon.LimitedDrops.SLIME_WEP.count++;
-		return super.createLoot();
+		Item loot = super.createLoot();
+
+		MucusTracker tracker = Dungeon.hero.buff(MucusTracker.class);
+		if (tracker == null){
+			Buff.affect(Dungeon.hero, MucusTracker.class).mucus = (Mucus) loot;
+		} else {
+			loot.level(tracker.mucus.trueLevel());
+			((Mucus)loot).setID = tracker.mucus.setID;
+		}
+		return loot;
+	}
+
+	public static class MucusTracker extends Buff {
+
+		{
+			revivePersists = true;
+		}
+
+		Mucus mucus;
+
+		private static final String MUCUS = "mucus";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(MUCUS, mucus);
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			mucus = (Mucus) bundle.get(MUCUS);
+		}
 	}
 }

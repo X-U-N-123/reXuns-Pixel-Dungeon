@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultBossElemental;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
@@ -451,8 +452,12 @@ abstract public class MissileWeapon extends Weapon {
 			if (enemy != null && enemy.alignment != Char.Alignment.ALLY && !enemy.isImmune(Blindness.class)){
 				Buff.affect(enemy, Blindness.class, 5f);
 				decreaseModDurability();
+
+				if (Dungeon.level.heroFOV[enemy.pos]) {
+					Sample.INSTANCE.play(Assets.Sounds.BLAST);
+					enemy.sprite.emitter().burst(Speck.factory(Speck.SMOKE), 5);
+				}
 			}
-			Sample.INSTANCE.play(Assets.Sounds.BLAST);
 		}
 		decrementDurability();
 		if (durability > 0 && !spawnedForEffect){

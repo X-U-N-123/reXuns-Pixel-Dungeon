@@ -382,8 +382,10 @@ public class WndHero extends WndTabbed {
 				statSlot(Messages.get(this, "grass_smooth"), Dungeon.grassOffset);
 				statSlot(Messages.get(this, "trap_min"), Dungeon.trapMin);
 				statSlot(Messages.get(this, "trap_max"), Dungeon.trapMaxOffset);
-				statSlot(Messages.get(this, "room_offset"), Dungeon.roomOffset);
-				statSlot(Messages.get(this, "special_offset"), Dungeon.specialOffset);
+
+				if (Dungeon.specialOffset >= 0) statSlot(Messages.get(this, "room_offset"), Dungeon.roomOffset + "+" + Dungeon.specialOffset);
+				else statSlot(Messages.get(this, "room_offset"), Dungeon.roomOffset + "-" + -Dungeon.specialOffset);
+
 				statSlot(Messages.get(this, "mob_offset"), Dungeon.mobOffset);
 				statSlot(Messages.get(this, "item_offset"), Dungeon.itemOffset);
 				statSlot(Messages.get(this, "grow_rate"), Dungeon.growRate);
