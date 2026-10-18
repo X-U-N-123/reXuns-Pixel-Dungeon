@@ -1290,9 +1290,9 @@ public abstract class Level implements Bundlable {
 					if (heap.isEmpty()) heap.destroy();
 					else heap.sprite.view(heap.items.getFirst()).place(ch.pos);
 
+					int damage = ((Pin) i).damageRoll(null) * i.quantity();
 					((Pin) i).rangedHit(ch, ch.pos);
 
-					int damage = ((Pin) i).damageRoll(null);
 					damage = ((Pin) i).proc(Dungeon.hero, ch, damage);
 					damage -= ch.drRoll();
 					damage = ch.defenseProc(new Char(){}, damage);
