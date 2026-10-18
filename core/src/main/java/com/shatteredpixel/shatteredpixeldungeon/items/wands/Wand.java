@@ -595,7 +595,7 @@ public abstract class Wand extends Item {
 
 			Switch s = charger.target.buff(Switch.class);
 			if (s != null && s.staffLevel > lvl)
-				lvl = Math.min(lvl + 2 + Dungeon.hero.pointsInTalent(Talent.SHARED_ARCANA), s.staffLevel);
+				lvl = Math.min(lvl + 3 + Dungeon.hero.pointsInTalent(Talent.SHARED_ARCANA), s.staffLevel);
 		}
 		return Math.max(lvl, 0);
 	}
@@ -676,7 +676,7 @@ public abstract class Wand extends Item {
 		}
 
 		Switch buff1 = curUser.buff(Switch.class);
-		float timeModifier = 1f;
+		float timeModifier = 1;
 		//remove magic charge at a higher priority, if we are benefiting from it are and not the
 		//wand that just applied it
 		WandOfMagicMissile.MagicCharge buff = curUser.buff(WandOfMagicMissile.MagicCharge.class);
@@ -692,14 +692,14 @@ public abstract class Wand extends Item {
 			}
 		} else if (buffedLvl() > super.buffedLvl()){
 			buff1.detach();
-			timeModifier = 0.8f;
+			timeModifier *= 0.5f;
 			int point = curUser.pointsInTalent(Talent.SWITCH_MASTER);
-			if (point > 0){
-				timeModifier = 0.6f;
-				if (point > 1){
-					this.gainCharge(0.2f);
-					if (point > 2 && curUser.belongings.getItem(MagesStaff.class) != null){
-						curUser.belongings.getItem(MagesStaff.class).gainCharge(0.2f);
+			if (point >= 1){
+				timeModifier = 0;
+				if (point >= 2){
+					this.gainCharge(0.25f);
+					if (point >= 3 && curUser.belongings.getItem(MagesStaff.class) != null){
+						curUser.belongings.getItem(MagesStaff.class).gainCharge(0.25f);
 					}
 				}
 			}
@@ -1151,12 +1151,12 @@ public abstract class Wand extends Item {
 					+ (SCALING_CHARGE_ADDITION * Math.pow(scalingFactor, missingCharges)));
 
 			for (Wand wand :Dungeon.hero.belongings.getAllItems(Wand.class)){
-				if (wand.curCharges >= wand.maxCharges) turnsToCharge /= 1f + 0.06f * Dungeon.hero.pointsInTalent(Talent.RELAY_RECHARGING);
+				if (wand.curCharges >= wand.maxCharges) turnsToCharge /= 1f + 0.2f * Dungeon.hero.pointsInTalent(Talent.RELAY_RECHARGING)/3;
 			}
 
 			MagesStaff staff = Dungeon.hero.belongings.getItem(MagesStaff.class);
 			if (staff != null && staff.wand() != null && staff.wand().curCharges >= staff.wand().maxCharges)
-				turnsToCharge /= 1f + 0.06f * Dungeon.hero.pointsInTalent(Talent.RELAY_RECHARGING);
+				turnsToCharge /= 1f + 0.2f * Dungeon.hero.pointsInTalent(Talent.RELAY_RECHARGING)/3;
 
 			if (charger.target instanceof Hero && ((Hero)charger.target).hasTalent(Talent.ARCANE_STEP)
 					&& charger.target.buff(Momentum.class)!=null && charger.target.buff(Momentum.class).freerunning()){
