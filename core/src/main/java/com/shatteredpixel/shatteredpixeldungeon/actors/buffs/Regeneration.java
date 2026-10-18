@@ -70,7 +70,7 @@ public class Regeneration extends Buff {
 					}
 
 					ChaliceOfBlood.chaliceRegen chalice = target.buff(ChaliceOfBlood.chaliceRegen.class);
-					if (target.buff(MagicImmune.class) != null && chalice != null && !chalice.isCursed()){
+					if (target.buff(MagicImmune.class) == null && chalice != null && !chalice.isCursed()){
 						chaliceProc ++;
 						if (chaliceProc >= 10 + 2*chalice.itemLevel()){
 							chaliceProc -= 10 + 2*chalice.itemLevel();

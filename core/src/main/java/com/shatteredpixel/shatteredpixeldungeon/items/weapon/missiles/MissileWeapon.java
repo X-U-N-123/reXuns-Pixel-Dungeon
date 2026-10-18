@@ -548,7 +548,7 @@ abstract public class MissileWeapon extends Weapon {
 		//unless a weapon is about to break, then break the one being thrown
 		if (parent != null){
 			if (Random.Int(12) < Dungeon.hero.pointsInTalent(Talent.ELECTRONIC_REPAIR) && Dungeon.hero.heroClass != HeroClass.ENGINEER){
-				parent.durability += parent.durabilityPerUse();
+				parent.durability = Math.min(parent.durability + parent.durabilityPerUse(), MAX_DURABILITY);
 				return;
 			}
 			if (parent.durability <= parent.durabilityPerUse()){
@@ -567,7 +567,7 @@ abstract public class MissileWeapon extends Weapon {
 			parent = null;
 		} else {
 			if (Random.Int(12) < Dungeon.hero.pointsInTalent(Talent.ELECTRONIC_REPAIR) && Dungeon.hero.heroClass != HeroClass.ENGINEER){
-				durability += durabilityPerUse();
+				durability = Math.min(durability + durabilityPerUse(), MAX_DURABILITY);
 				return;
 			}
 			durability -= durabilityPerUse();

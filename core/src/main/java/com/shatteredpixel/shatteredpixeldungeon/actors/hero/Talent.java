@@ -1143,6 +1143,8 @@ public enum Talent {
 				}
 			}
 		}
+		if (talent == LIGHT_GREED && hero.heroClass != HeroClass.PILLAGER)
+			Item.updateQuickslot();
 	}
 
 	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}}

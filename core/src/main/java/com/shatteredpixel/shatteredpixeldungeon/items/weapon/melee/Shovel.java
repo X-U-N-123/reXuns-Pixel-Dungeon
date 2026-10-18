@@ -297,7 +297,7 @@ public class Shovel extends MeleeWeapon {
 					curUser.buff(WhirlpoolBuff.class).decreaseCD(5);
 				case 2:
                     //trace a ballistica to our target (which will also extend past them)
-                    Ballistica trajectory = new Ballistica(c.pos, 2*c.pos - curUser.pos, Ballistica.PROJECTILE);
+                    Ballistica trajectory = new Ballistica(c.pos, 2*c.pos - curUser.pos, Ballistica.MAGIC_BOLT);
                     //knock them back along that ballistica
                     WandOfBlastWave.throwChar(c, trajectory, 2, true, true, curUser);
 				case 1:
