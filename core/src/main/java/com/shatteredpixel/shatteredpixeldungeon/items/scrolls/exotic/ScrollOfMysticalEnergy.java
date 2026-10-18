@@ -24,6 +24,8 @@ package com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -41,7 +43,11 @@ public class ScrollOfMysticalEnergy extends ExoticScroll {
 		detach(curUser.belongings.backpack);
 		//append buff
 		//2/3 turns of artifact recharging
-		ArtifactRecharge recharge = Buff.affect(curUser, ArtifactRecharge.class).set(30);
+		float duration = ArtifactRecharge.DURATION;
+		if (curUser.hasTalent(Talent.WICKED_GROWTH) && curUser.heroClass != HeroClass.WRAITH){
+			duration *= 1f + 0.2f * curUser.pointsInTalent(Talent.WICKED_GROWTH);
+		}
+		ArtifactRecharge recharge = Buff.affect(curUser, ArtifactRecharge.class).set(duration);
 		recharge.ignoreHornOfPlenty = false;
 		recharge.ignoreHolyTome = false;
 

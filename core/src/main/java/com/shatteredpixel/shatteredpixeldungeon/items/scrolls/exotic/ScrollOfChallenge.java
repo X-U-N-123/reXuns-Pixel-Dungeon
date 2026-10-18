@@ -24,6 +24,8 @@ package com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -32,10 +34,10 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
-import com.watabou.utils.BArray;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
+import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
@@ -56,7 +58,11 @@ public class ScrollOfChallenge extends ExoticScroll {
 			mob.beckon( curUser.pos );
 		}
 
-		Buff.affect(curUser, ChallengeArena.class).setup(curUser.pos);
+		int duration = ChallengeArena.DURATION;
+		if (curUser.hasTalent(Talent.WICKED_GROWTH) && curUser.heroClass != HeroClass.WRAITH){
+			duration = Math.round(duration * (1f + 0.2f * curUser.pointsInTalent(Talent.WICKED_GROWTH)));
+		}
+		Buff.affect(curUser, ChallengeArena.class).setup(curUser.pos, duration);
 
 		identify();
 		
@@ -72,7 +78,7 @@ public class ScrollOfChallenge extends ExoticScroll {
 		private ArrayList<Integer> arenaPositions = new ArrayList<>();
 		private ArrayList<Emitter> arenaEmitters = new ArrayList<>();
 
-		private static final float DURATION = 100;
+		private static final int DURATION = 100;
 		int left = 0;
 
 		{
@@ -104,7 +110,7 @@ public class ScrollOfChallenge extends ExoticScroll {
 			return Messages.get(this, "desc", left);
 		}
 
-		public void setup(int pos){
+		public void setup(int pos, int duration){
 
 			int dist;
 			if (Dungeon.depth == 5 || Dungeon.depth == 10 || Dungeon.depth == 20){
@@ -139,11 +145,11 @@ public class ScrollOfChallenge extends ExoticScroll {
 				fx(true);
 			}
 
-			left = (int) DURATION;
+			left = duration;
 
 		}
 
-		public void extend( float duration ) {
+		public void extend( int duration ) {
 			left += duration;
 		}
 

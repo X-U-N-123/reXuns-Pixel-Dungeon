@@ -31,6 +31,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -69,7 +71,11 @@ public class PotionOfCleansing extends ExoticPotion {
 	}
 
 	public static void cleanse(Char ch){
-		cleanse(ch, Cleanse.DURATION);
+		float duration = Cleanse.DURATION;
+		if (ch instanceof Hero && ((Hero)ch).hasTalent(Talent.WICKED_GROWTH) && ((Hero)ch).heroClass != HeroClass.WRAITH)
+			duration *= 1f + 0.2f * curUser.pointsInTalent(Talent.WICKED_GROWTH);
+
+		cleanse(ch, duration);
 	}
 
 	public static void cleanse(Char ch, float duration){

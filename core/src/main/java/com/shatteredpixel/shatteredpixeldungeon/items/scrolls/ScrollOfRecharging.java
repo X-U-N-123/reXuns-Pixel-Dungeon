@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.EnergyParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -43,7 +45,12 @@ public class ScrollOfRecharging extends Scroll {
 	public void doRead() {
 
 		detach(curUser.belongings.backpack);
-		Buff.affect(curUser, Recharging.class, Recharging.DURATION);
+
+		float duration = Recharging.DURATION;
+		if (curUser.hasTalent(Talent.WICKED_GROWTH) && curUser.heroClass != HeroClass.WRAITH){
+			duration *= 1f + 0.2f * curUser.pointsInTalent(Talent.WICKED_GROWTH);
+		}
+		Buff.affect(curUser, Recharging.class, duration);
 		charge(curUser);
 
 		Sample.INSTANCE.play( Assets.Sounds.READ );

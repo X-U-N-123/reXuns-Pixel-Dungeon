@@ -543,9 +543,14 @@ abstract public class MissileWeapon extends Weapon {
 	}
 
 	protected void decrementDurability(){
+
 		//if this weapon was thrown from a source stack, degrade that stack.
 		//unless a weapon is about to break, then break the one being thrown
 		if (parent != null){
+			if (Random.Int(12) < Dungeon.hero.pointsInTalent(Talent.ELECTRONIC_REPAIR) && Dungeon.hero.heroClass != HeroClass.ENGINEER){
+				parent.durability += parent.durabilityPerUse();
+				return;
+			}
 			if (parent.durability <= parent.durabilityPerUse()){
 				durability = 0;
 				parent.durability = MAX_DURABILITY;
@@ -561,6 +566,10 @@ abstract public class MissileWeapon extends Weapon {
 			}
 			parent = null;
 		} else {
+			if (Random.Int(12) < Dungeon.hero.pointsInTalent(Talent.ELECTRONIC_REPAIR) && Dungeon.hero.heroClass != HeroClass.ENGINEER){
+				durability += durabilityPerUse();
+				return;
+			}
 			durability -= durabilityPerUse();
 			if (durability > 0 && durability <= durabilityPerUse()){
 				GLog.w(Messages.get(this, "about_to_break"));

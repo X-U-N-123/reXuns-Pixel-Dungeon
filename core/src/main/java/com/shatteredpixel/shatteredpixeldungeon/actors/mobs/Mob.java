@@ -1303,13 +1303,7 @@ public abstract class Mob extends Char {
 		//liquid collecting logic
 		if (hero.hasTalent(Talent.LIQUID_COLLECTING) && Regeneration.regenOn() && buff(Trap.HazardAssistTracker.class) != null
 				&& (hero.buff(Talent.RejuvenatingStepsFurrow.class) == null || hero.buff(Talent.RejuvenatingStepsFurrow.class).count() < 200)){
-			float point = hero.pointsInTalent(Talent.LIQUID_COLLECTING) * 2 / 3f;
-			int quantity = 0;
-			while (Random.Float() < point){
-				quantity ++;
-				point --;
-			}
-			Dungeon.level.drop(new LiquidMetal().quantity(quantity), pos).sprite.drop();
+			Dungeon.level.drop(new LiquidMetal().quantity(hero.pointsInTalent(Talent.LIQUID_COLLECTING)), pos).sprite.drop();
 			Buff.count(hero, Talent.RejuvenatingStepsFurrow.class, 3);
 		}
 

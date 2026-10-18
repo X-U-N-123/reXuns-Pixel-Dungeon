@@ -27,6 +27,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 
@@ -55,8 +57,11 @@ public class PotionOfEarthenArmor extends ExoticPotion {
 				Sample.INSTANCE.play(Assets.Sounds.SHATTER);
 				identify();
 			}
-
-			Barkskin.conditionallyAppend( ch, 2 + Dungeon.hero.lvl/3, 50 );
+			int duration = 50;
+			if (curUser.hasTalent(Talent.WICKED_GROWTH) && curUser.heroClass != HeroClass.WRAITH){
+				duration = Math.round(duration * (1f + 0.2f * curUser.pointsInTalent(Talent.WICKED_GROWTH)));
+			}
+			Barkskin.conditionallyAppend( ch, 2 + Dungeon.hero.lvl/3, duration );
 		}
 	}
 	

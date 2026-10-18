@@ -375,9 +375,10 @@ public class Ring extends KindofMisc {
 	@Override
 	public int buffedLvl() {
 		int lvl = super.buffedLvl();
-		if (Dungeon.hero.buff(EnhancedRings.class) != null){
-			lvl++;
-		}
+
+		if (Dungeon.hero.buff(EnhancedRings.class) != null) lvl++;
+		if (Dungeon.hero != null && Dungeon.hero.belongings.ring == this
+				&& lvl < Dungeon.hero.pointsInTalent(Talent.LIGHT_GREED)) lvl++;
 		return lvl;
 	}
 
