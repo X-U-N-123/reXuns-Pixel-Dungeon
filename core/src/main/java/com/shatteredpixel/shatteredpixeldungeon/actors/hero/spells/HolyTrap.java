@@ -139,7 +139,7 @@ public class HolyTrap extends TargetedClericSpell {
         public void use( BlobEmitter emitter ) {
             super.use( emitter );
 
-            emitter.pour( HolyTrapParticle.FACTORY, 0.01f );
+            emitter.pour( HolyTrapParticle.FACTORY, 0.02f );
         }
 
         @Override

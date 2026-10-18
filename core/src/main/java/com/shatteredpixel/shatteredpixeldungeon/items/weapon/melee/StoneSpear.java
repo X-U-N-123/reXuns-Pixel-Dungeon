@@ -26,10 +26,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
-public class WoodStick extends MeleeWeapon {
+public class StoneSpear extends MeleeWeapon {
 
 	{
-		image = ItemSpriteSheet.WOOD_STICK;
+		image = ItemSpriteSheet.STONE_SPEAR;
 		hitSound = Assets.Sounds.HIT_STAB;
 		hitSoundPitch = 1f;
 
@@ -40,7 +40,7 @@ public class WoodStick extends MeleeWeapon {
 
 	@Override
 	public int max(int lvl) {
-		return  Math.round(7f*(tier+1)) +    //14 base, up from 10
+		return  7 * (tier+1) +                 //14 base, up from 10
 				lvl*Math.round(1.5f*(tier+1)); //+3 per level, up from +2
 	}
 
@@ -52,7 +52,6 @@ public class WoodStick extends MeleeWeapon {
 	@Override
 	protected void duelistAbility(Hero hero, Integer target) {
 		//+(7+2*lvl) damage, roughly +100% base damage, +100% scaling
-		int dmgBoost = augment.damageFactor(8 + Math.round(2f*buffedLvl()));
 		Spear.spikeAbility(hero, target, this);
 	}
 

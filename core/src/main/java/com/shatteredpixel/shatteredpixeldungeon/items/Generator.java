@@ -238,17 +238,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.SleeveArrow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Smallrunicblade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Spear;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.StoneCudgel;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.StoneHammer;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.StoneSpear;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Twobroadaxe;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Vineshield;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarHammer;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarScythe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Whip;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Wicker;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Windblade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Wolftailgrassspear;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WoodStick;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WoodSword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WornShortsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Zhouyi;
@@ -276,6 +274,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Lancet;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.LightBoomerang;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Mucus;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Pin;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Poker;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Scorpiospike;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ShadowSpike;
@@ -528,7 +527,7 @@ public class Generator {
 					Cudgel.class,
 					BoneSpike.class,    //Wraith's special wep
 					Shovel.class,       //Explorer's special wep
-					WoodStick.class
+					StoneSpear.class
 			};
 			WEP_T1.defaultProbs = new float[]{ 2, 0, 2, 2, 2, 0, 2, 2, 0, 0, 2};
 			WEP_T1.probs = WEP_T1.defaultProbs.clone();
@@ -670,9 +669,10 @@ public class Generator {
 					Clay.class,
                     BoneFragment.class,
 					Dinnerknife.class,
+					Pin.class,
 					Dart.class
 			};
-			MIS_T1.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 0 };
+			MIS_T1.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 0 };
 			MIS_T1.probs = MIS_T1.defaultProbs.clone();
 			
 			MIS_T2.classes = new Class<?>[]{

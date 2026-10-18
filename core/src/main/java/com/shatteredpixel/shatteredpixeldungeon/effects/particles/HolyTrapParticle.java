@@ -28,6 +28,9 @@ import com.watabou.utils.Random;
 
 public class HolyTrapParticle extends PixelParticle {
 
+    static int place = 0;
+    static int offset = 0;
+
     public static final Emitter.Factory FACTORY = new Emitter.Factory() {
         @Override
         public void emit( Emitter emitter, int index, float x, float y ) {
@@ -53,29 +56,34 @@ public class HolyTrapParticle extends PixelParticle {
 
         this.y = Math.round((y - 8) /16)*16;
         this.x = Math.round((x - 8) /16)*16;
-        int i = Random.Int(3);//0, 1, 2
+
+        place ++;
+        if (place >= 3){
+            place -= 3;
+            offset ++;
+            offset %= 4;
+        }
 
         switch (Random.Int(4)){
             case 0:                           //left
-                this.x += -i + 4;//4, 3, 2
-                this.y += 2 * i + 4;//4, 6, 8
+                this.x += -place + 4;//4, 3, 2
+                this.y += 2*place + 4;//4, 6, 8
                 break;
             case 1:                           //up
-                this.x += 2 * i + 5;//5, 7, 9
-                this.y += i + 2;//2, 3, 4
+                this.x += 2*place + 5;//5, 7, 9
+                this.y += place + 2;//2, 3, 4
                 break;
             case 2:                           //right
-                this.x += -i + 11;//11, 10, 9
-                this.y += 2 * i + 5;//5, 7, 9
+                this.x += -place + 11;//11, 10, 9
+                this.y += 2*place + 5;//5, 7, 9
                 break;
             case 3:                           //down
-                this.x += 2 * i + 4;//4, 6, 8
-                this.y += i + 9;//9, 10, 11
+                this.x += 2*place + 4;//4, 6, 8
+                this.y += place + 9;//9, 10, 11
                 break;
-
         }
-        if (Random.Float() < 0.5f) this.x ++;
-        if (Random.Float() < 0.5f) this.y ++;
+        if (offset % 2 == 1) this.x ++;
+        if (offset / 2 == 1) this.y ++;
 
         color(ColorMath.random(0xFFFF00, 0xCCD311));
     }

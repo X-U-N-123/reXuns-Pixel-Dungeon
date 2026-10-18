@@ -41,6 +41,10 @@ public class ShatteredPixelDungeon extends Game {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
 
 		com.watabou.utils.Bundle.addAlias(
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.StoneSpear.class,
+				"com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WoodStick.class" );
+
+		com.watabou.utils.Bundle.addAlias(
 				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WoodSword.class,
 				"com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Gloves.class" );
 

@@ -258,7 +258,7 @@ public class ItemSpriteSheet {
 	private static final int WEP_TIER1      = xy(1, 5);//16 slots
 	public static final int WOOD_SWORD      = WEP_TIER1+0;
 	public static final int CUDGEL          = WEP_TIER1+1;
-	public static final int WOOD_STICK      = WEP_TIER1+2;
+	public static final int STONE_SPEAR 	= WEP_TIER1+2;
 	public static final int SHOVEL          = WEP_TIER1+3;
 
 
@@ -285,7 +285,7 @@ public class ItemSpriteSheet {
         assignItemRect(SHOVEL,          16, 16);
         assignItemRect(WOOD_SHOVEL,     16, 16);
         assignItemRect(WATER_SHOVEL,    16, 16);
-		assignItemRect(WOOD_STICK,      15, 16);
+		assignItemRect(STONE_SPEAR,		15, 15);
 	}
 
 	private static final int WEP_TIER2      = xy(17, 5);   //16 slots
@@ -474,7 +474,7 @@ public class ItemSpriteSheet {
 	public static final int CLAY            = MISSILE_WEP+4;
     public static final int BONE_FRAGMENT   = MISSILE_WEP+5;
 	public static final int DINNERKNIFE     = MISSILE_WEP+6;
-
+	public static final int PIN				= MISSILE_WEP+7;
 	public static final int FISHING_SPEAR   = MISSILE_WEP+8;
 	public static final int SHURIKEN        = MISSILE_WEP+9;
 	public static final int THROWING_CLUB   = MISSILE_WEP+10;
@@ -514,7 +514,7 @@ public class ItemSpriteSheet {
 		assignItemRect(CLAY,            12, 10);
         assignItemRect(BONE_FRAGMENT,   10, 10);
 		assignItemRect(DINNERKNIFE,     12, 12);
-
+		assignItemRect(PIN,				10, 10);
 		assignItemRect(FISHING_SPEAR,   11, 11);
 		assignItemRect(SHURIKEN,        12, 12);
 		assignItemRect(THROWING_CLUB,   12, 12);

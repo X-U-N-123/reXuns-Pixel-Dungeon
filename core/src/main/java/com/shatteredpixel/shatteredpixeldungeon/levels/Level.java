@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Collapse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSight;
@@ -102,6 +103,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Longinus;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.KindOfBoomerang;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Pin;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.HighGrass;
@@ -1231,6 +1233,10 @@ public abstract class Level implements Bundlable {
 			Buff.prolong( ch, SacrificialFire.Marked.class, SacrificialFire.Marked.DURATION );
 		}
 
+		if (Dungeon.hero.hasTalent(Talent.RIVER_EROSION) && ch.alignment == Char.Alignment.ENEMY
+				&& Dungeon.hero.pointsInTalent(Talent.UNDERCURRENT) >= 3)
+			Buff.prolong(ch, Chill.class, 1 + Dungeon.hero.pointsInTalent(Talent.RIVER_EROSION));
+
 		if (!ch.isFlying()){
 
 			//we call act here instead of detach in case the debuffs haven't managed to deal dmg once yet
@@ -1243,6 +1249,8 @@ public abstract class Level implements Bundlable {
 					if (ch instanceof Hero) Badges.validateExplorerUnlock();
 					ch.buff(Ooze.class).act();
 				}
+				if (Dungeon.hero.hasTalent(Talent.RIVER_EROSION) && ch.alignment == Char.Alignment.ENEMY)
+					Buff.prolong(ch, Chill.class, 1 + Dungeon.hero.pointsInTalent(Talent.RIVER_EROSION));
 			}
 
 			if (map[ch.pos] == Terrain.EMBERS && ch instanceof Hero
@@ -1250,7 +1258,7 @@ public abstract class Level implements Bundlable {
 				Buff.detach(ch, Burning.class);
 
 			if ( (map[ch.pos] == Terrain.GRASS || map[ch.pos] == Terrain.EMBERS)
-					&& ch == Dungeon.hero && Dungeon.hero.hasTalent(Talent.REJUVENATING_STEPS)
+					&& ch instanceof Hero && ((Hero)ch).hasTalent(Talent.REJUVENATING_STEPS)
 					&& ch.buff(Talent.RejuvenatingStepsCooldown.class) == null){
 
 				if (!Regeneration.regenOn()){
@@ -1259,20 +1267,43 @@ public abstract class Level implements Bundlable {
 					set(ch.pos, Terrain.FURROWED_GRASS);
 				} else {
 					set(ch.pos, Terrain.HIGH_GRASS);
-					Buff.count(ch, Talent.RejuvenatingStepsFurrow.class, 3 - Dungeon.hero.pointsInTalent(Talent.REJUVENATING_STEPS));
+					Buff.count(ch, Talent.RejuvenatingStepsFurrow.class, 3 - ((Hero)ch).pointsInTalent(Talent.REJUVENATING_STEPS));
 				}
 				GameScene.updateMap(ch.pos);
-				Buff.affect(ch, Talent.RejuvenatingStepsCooldown.class, 15f - 5f*Dungeon.hero.pointsInTalent(Talent.REJUVENATING_STEPS));
+				Buff.affect(ch, Talent.RejuvenatingStepsCooldown.class, 15f - 5f*((Hero)ch).pointsInTalent(Talent.REJUVENATING_STEPS));
 			}
 			
 			if (pit[ch.pos]){
-				if (ch == Dungeon.hero) {
+				if (ch instanceof Hero) {
 					Chasm.heroFall(ch.pos);
 				} else if (ch instanceof Mob) {
 					Chasm.mobFall( (Mob)ch );
 				}
 				return;
 			}
+
+			Heap heap = heaps.get( ch.pos );
+			if (ch.alignment != Char.Alignment.ALLY && heap != null && heap.type == Heap.Type.HEAP)
+				for (Item i : heap.items) if (i instanceof Pin){
+
+					heap.items.remove(i);
+					if (heap.isEmpty()) heap.destroy();
+					else heap.sprite.view(heap.items.getFirst()).place(ch.pos);
+
+					((Pin) i).rangedHit(ch, ch.pos);
+
+					int damage = ((Pin) i).damageRoll(null);
+					damage = ((Pin) i).proc(Dungeon.hero, ch, damage);
+					damage -= ch.drRoll();
+					damage = ch.defenseProc(new Char(){}, damage);
+					ch.damage(damage, i);
+
+					if (heroFOV[ch.pos]){
+						((Pin) i).hitSound(1);
+						if (damage > 0) ch.sprite.bloodBurstA(ch.sprite.center(), damage);
+					}
+					break;
+				}
 			
 			//characters which are not the hero or a sheep 'soft' press cells
 			pressCell( ch.pos, ch instanceof Hero || ch instanceof Sheep
