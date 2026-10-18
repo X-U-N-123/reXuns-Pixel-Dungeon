@@ -930,7 +930,7 @@ public enum Talent {
 			} else if (item instanceof Ring) {
 				copy = new GemPowder();
 			} else if (item instanceof Wand) {
-				copy = new ArcaneResin().quantity(2);
+				copy = new ArcaneResin();
 			} else if (item instanceof Armor) {
 				copy = new Stylus();
 			} else if (item instanceof Weapon) {
