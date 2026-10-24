@@ -87,7 +87,8 @@ public class DwarfCleric extends Mob {
 	@Override
 	public HashSet<Property> properties() {
 		HashSet<Property> properties = super.properties();
-		if (Quest.process > 1)  properties.add(Property.IMMOVABLE);
+		if (Quest.process > 1) properties.add(Property.IMMOVABLE);
+		else if (Quest.process < 1) properties.add(Property.LARGE);
 		return properties;
 	}
 

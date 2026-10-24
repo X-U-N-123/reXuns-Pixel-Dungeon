@@ -100,7 +100,9 @@ public abstract class VaultTreasureRoom extends VaultRoom {
 	}
 
 	public static VaultTreasureRoom nextRoom(){
-		return Reflection.newInstance(treasuresToSpawn.remove(0));
+		Class<? extends VaultTreasureRoom> room = treasuresToSpawn.remove(0);
+		treasuresToSpawn.add(room);
+		return Reflection.newInstance(room);
 	}
 
 }

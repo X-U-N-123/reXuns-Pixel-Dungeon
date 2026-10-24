@@ -35,9 +35,6 @@ public class Thrower extends Skeleton {
 
 		loot = Generator.Category.MIS_T3;
 		lootChance = 3f; //to balance skeleton drop multiplier
-
-		properties.add(Property.UNDEAD);
-		properties.add(Property.INORGANIC);
 	}
 
 	@Override
