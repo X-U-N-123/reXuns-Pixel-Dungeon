@@ -523,17 +523,7 @@ public class GnollGeomancer extends Mob {
 
 		GameScene.bossSlain();
 		if (!SPDSettings.useOldMusic())
-		Game.runOnRenderThread(new Callback() {
-			@Override
-			public void call() {
-				Music.INSTANCE.fadeOut(5f, new Callback() {
-					@Override
-					public void call() {
-						Music.INSTANCE.end();
-					}
-				});
-			}
-		});
+			Game.runOnRenderThread(() -> Music.INSTANCE.fadeOut(5f, Music.INSTANCE::end));
 
 		for (int i = 0; i < Dungeon.level.length(); i++){
 			if (Dungeon.level.map[i] == Terrain.MINE_BOULDER && Dungeon.level.trueDistance(i, pos) <= 6){

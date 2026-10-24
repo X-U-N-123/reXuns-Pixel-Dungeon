@@ -146,6 +146,7 @@ public class Capitalism extends Buff implements ActionIndicator.Action {
 					break;
 				case INVESTMENT:
 					if (!Dungeon.hero.buff(Capitalism.class).canInvest) return;
+					Dungeon.hero.buff(Capitalism.class).canInvest = false;
 					Item toGet;
 					Item toGet2 = null;
 					if (Random.Int(2) == 0) {

@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -349,17 +350,8 @@ public class CrystalSpire extends Mob {
 						Blacksmith.Quest.beatBoss();
 
 						GameScene.bossSlain();
-						Game.runOnRenderThread(new Callback() {
-							@Override
-							public void call() {
-								Music.INSTANCE.fadeOut(5f, new Callback() {
-									@Override
-									public void call() {
-										Music.INSTANCE.end();
-									}
-								});
-							}
-						});
+						if (!SPDSettings.useOldMusic())
+							Game.runOnRenderThread(() -> Music.INSTANCE.fadeOut(5f, Music.INSTANCE::end));
 
 						Bestiary.setSeen(CrystalSpire.class);
 						Bestiary.countEncounter(CrystalSpire.class);

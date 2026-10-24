@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -184,7 +185,7 @@ public class Challenge extends ArmorAbility {
 		Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 
 		armor.charge -= chargeUse( hero );
-		armor.updateQuickslot();
+		Item.updateQuickslot();
 		Invisibility.dispel();
 		hero.sprite.zap(target);
 
@@ -207,7 +208,7 @@ public class Challenge extends ArmorAbility {
 		public static float DURATION = 10f;
 
 		private int left = (int)DURATION;
-		private int takenDmg = 0;
+		private int startHP = 0;
 
 		@Override
 		public int icon() {
@@ -222,10 +223,6 @@ public class Challenge extends ArmorAbility {
 		@Override
 		public String iconTextDisplay() {
 			return Integer.toString(left);
-		}
-
-		public void addDamage(int dmg){
-			takenDmg += dmg;
 		}
 
 		public void talenttime(int point){
@@ -254,7 +251,7 @@ public class Challenge extends ArmorAbility {
 				int point = Dungeon.hero.pointsInTalent(Talent.BURN_BRIDGES);
 
 				if (target instanceof Mob && left % 4 == 0 && point > 3) {
-					((Mob)target).beckon(Dungeon.hero.pos);
+					((Mob)target).beckon(other.pos);
 				}
 
 				if (other != null && Dungeon.level.distance(target.pos, other.pos) > 5) {
@@ -278,6 +275,15 @@ public class Challenge extends ArmorAbility {
 		}
 
 		@Override
+		public boolean attachTo(Char target) {
+			if (super.attachTo(target)){
+				startHP = target.HP;
+				return true;
+
+			} else return false;
+		}
+
+		@Override
 		public void detach() {
 			super.detach();
 			if (target != Dungeon.hero){
@@ -286,7 +292,7 @@ public class Challenge extends ArmorAbility {
 
 					if (Dungeon.hero.hasTalent(Talent.INVIGORATING_VICTORY)){
 
-						int hpToHeal = takenDmg / (12 - 2 * Dungeon.hero.pointsInTalent(Talent.INVIGORATING_VICTORY));
+						int hpToHeal = startHP / (12 - 2 * Dungeon.hero.pointsInTalent(Talent.INVIGORATING_VICTORY));
 						hpToHeal = Math.min(hpToHeal, Dungeon.hero.HT - Dungeon.hero.HP);
 						if (hpToHeal > 0){
 							Dungeon.hero.HP += hpToHeal;
@@ -322,20 +328,20 @@ public class Challenge extends ArmorAbility {
 		}
 
 		private static final String LEFT = "left";
-		private static final String TAKEN_DMG = "taken_dmg";
+		private static final String START_HP = "taken_dmg";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
 			bundle.put(LEFT, left);
-			bundle.put(TAKEN_DMG, takenDmg);
+			bundle.put(START_HP, startHP);
 		}
 
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
 			left = bundle.getInt(LEFT);
-			takenDmg = bundle.getInt(TAKEN_DMG);
+			startHP = bundle.getInt(START_HP);
 		}
 	}
 

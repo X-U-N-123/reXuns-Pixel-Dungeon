@@ -1176,9 +1176,6 @@ public abstract class Char extends Actor {
 			isReal = true;
 		}
 
-		if (buff(Challenge.DuelParticipant.class) != null)
-			buff(Challenge.DuelParticipant.class).addDamage(Math.min(dmg, HP));
-
 		if (bleedAmt > 0){
 			Bleeding b = buff(Bleeding.class);
 			if (b == null){

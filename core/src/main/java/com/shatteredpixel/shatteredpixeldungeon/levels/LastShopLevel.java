@@ -64,18 +64,7 @@ public class LastShopLevel extends RegularLevel {
 	@Override
 	protected boolean build() {
 		feeling = Feeling.CHASM;
-		if (super.build()){
-			
-			for (int i=0; i < length(); i++) {
-				if (map[i] == Terrain.SECRET_DOOR) {
-					map[i] = Terrain.DOOR;
-				}
-			}
-			
-			return true;
-		} else {
-			return false;
-		}
+		return super.build();
 	}
 	
 	@Override
@@ -99,11 +88,14 @@ public class LastShopLevel extends RegularLevel {
 	
 	@Override
 	protected Painter painter() {
-		return new CityPainter()
-				.setWater( (Dungeon.customize && Dungeon.waterFill >= 0) ? Dungeon.waterFill : 0.10f,
-						4 + (Dungeon.customize ? Dungeon.waterOffset : 0) )
-				.setGrass( (Dungeon.customize && Dungeon.grassFill >= 0) ? Dungeon.grassFill : 0.10f,
-						3 + (Dungeon.customize ? Dungeon.grassOffset : 0) );
+		return new CityPainter(){
+			public float hiddenDoorChance( Level l ){
+				return 0; //no hidden doors in the last shop level
+			}
+		}.setWater( (Dungeon.customize && Dungeon.waterFill >= 0) ? Dungeon.waterFill : 0.10f,
+				4 + (Dungeon.customize ? Dungeon.waterOffset : 0) )
+			.setGrass( (Dungeon.customize && Dungeon.grassFill >= 0) ? Dungeon.grassFill : 0.10f,
+					3 + (Dungeon.customize ? Dungeon.grassOffset : 0) );
 	}
 	
 	@Override
