@@ -37,11 +37,6 @@ public class EvasionModifier extends FlavourBuff {
 	}
 
 	@Override
-	public boolean attachTo(Char target) {
-		return super.attachTo(target);
-	}
-
-	@Override
 	public int icon() {
 		return BuffIndicator.INVERT_MARK;
 	}
@@ -63,5 +58,31 @@ public class EvasionModifier extends FlavourBuff {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		scale = bundle.getFloat(SCALE);
+	}
+
+	//returns true if already have the same evasion modifier
+	public static boolean foundAffect(Char ch, float scale, float time){
+		for (EvasionModifier e : ch.buffs(EvasionModifier.class)) {
+			if (e.scale == scale) {
+				e.spend(time);
+				return true;
+			}
+		}
+		Buff.affect(ch, EvasionModifier.class, time).scale = scale;
+		return false;
+	}
+
+	public static boolean foundProlong(Char ch, float scale, float time){
+		for (EvasionModifier e : ch.buffs(EvasionModifier.class)) {
+			if (e.scale == scale) {
+				if (e.cooldown() <= time) {
+					e.timeToNow();
+					e.spend(time);
+				}
+				return true;
+			}
+		}
+		Buff.prolong(ch, EvasionModifier.class, time).scale = scale;
+		return false;
 	}
 }

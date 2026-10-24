@@ -46,4 +46,13 @@ public class Pin extends MissileWeapon {
 	public void rangedHit(Char enemy, int cell) {
 		super.rangedHit(enemy, cell);
 	}
+
+	@Override
+	protected void decrementDurability() {
+		super.decrementDurability();
+		if (durability <= 0 && quantity() > 1){
+			durability = 100;
+			quantity --;
+		}
+	}
 }

@@ -92,7 +92,7 @@ public class Goldarrow extends Item {
         super.execute(hero, action);
 		switch (action){
 			case AC_TELEPORT:
-				if (Dungeon.branch == 0){
+				if (Dungeon.branch == 0 && Dungeon.depth <= 25){
 					Buff.affect(hero, ElixirOfFeatherFall.FeatherBuff.class, 10f);
 					Chasm.heroFall(hero.pos);
 					defaultAction = AC_TELEPORT;

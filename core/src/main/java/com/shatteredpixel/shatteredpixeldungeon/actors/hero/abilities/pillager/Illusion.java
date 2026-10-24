@@ -225,7 +225,7 @@ public class Illusion extends ArmorAbility {
 
 						//Ring Of Evasion
 					} else if (finalRingCls == RingOfEvasion.class) {
-						Buff.affect(hero, EvasionModifier.class, 6 * effectMulti).scale = 3f;
+						EvasionModifier.foundProlong(hero, 3f, 6 * effectMulti);
 
 						//Ring Of Force
 					} else if (finalRingCls == RingOfForce.class) {

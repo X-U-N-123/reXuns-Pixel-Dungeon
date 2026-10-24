@@ -222,8 +222,8 @@ public class Feint extends ArmorAbility {
 					Buff.prolong(enemy, Weakness.class, 2f * Dungeon.hero.pointsInTalent(Talent.EXPOSE_WEAKNESS));
 				}
 				if (Dungeon.hero.hasTalent(Talent.EVASIVE_AFTERIMAGE)){
-					Buff.append(Dungeon.hero, EvasionModifier.class, 2*Dungeon.hero.pointsInTalent(Talent.EVASIVE_AFTERIMAGE))
-							.scale = 1 + 0.5f * Dungeon.hero.pointsInTalent(Talent.EVASIVE_AFTERIMAGE);
+					EvasionModifier.foundProlong(Dungeon.hero, 1 + 0.5f * Dungeon.hero.pointsInTalent(Talent.EVASIVE_AFTERIMAGE),
+							2*Dungeon.hero.pointsInTalent(Talent.EVASIVE_AFTERIMAGE));
 				}
 				if (Dungeon.hero.hasTalent(Talent.COUNTER_ABILITY)) {
 					Buff.prolong(Dungeon.hero, Talent.CounterAbilityTacker.class, 3f);
