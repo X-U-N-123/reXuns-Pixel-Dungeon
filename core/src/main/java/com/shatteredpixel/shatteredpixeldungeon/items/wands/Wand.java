@@ -346,7 +346,7 @@ public abstract class Wand extends Item {
 			if (highest == null || wand.trueLevel() > highest.trueLevel()) highest = wand;
 
 		if (Dungeon.hero.hasTalent(Talent.IONIZING_RADIATION) && Dungeon.hero.heroClass != HeroClass.ENGINEER
-				&& highest != null && highest == w) {
+				&& highest != null && highest == w && target.alignment != Char.Alignment.ALLY) {
 			Viscosity.DeferedDamage deferred = Buff.affect(target, Viscosity.DeferedDamage.class);
 			deferred.extend(Dungeon.hero.lvl * Dungeon.hero.pointsInTalent(Talent.IONIZING_RADIATION) / 4f);
 		}

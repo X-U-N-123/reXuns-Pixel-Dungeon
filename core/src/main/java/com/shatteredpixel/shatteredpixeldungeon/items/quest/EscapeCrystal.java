@@ -202,13 +202,19 @@ public class EscapeCrystal extends Item {
 
 												String desc = Messages.get(EscapeCrystal.class, "leaving_item");
 
+												int maxQuantity = 1;
+
+												if (finalScore == 4000) maxQuantity = 5;
+												else if (finalScore >= 2000) maxQuantity = 3;
+												else if (finalScore >= 1000) maxQuantity = 2;
+
 												if (item instanceof Armor && ((Armor) item).checkSeal() != null){
 													desc += "\n\n" + Messages.get(EscapeCrystal.class, "leaving_seal");
 												} else if (item instanceof MagesStaff){
 													desc += "\n\n" + Messages.get(EscapeCrystal.class, "leaving_staff");
 												//can only take 1 of a consumable item
 												} if (item.quantity() > 0 && !(item instanceof EquipableItem)){
-													item = item.duplicate().quantity(1);
+													item = item.duplicate().quantity(Math.min(item.quantity(), maxQuantity));
 												}
 
 												Item finalItem = item;

@@ -363,7 +363,7 @@ public class ShopRoom extends SpecialRoom {
 				case 16:
 					bags = (int)Math.ceil(( 5-hourglass.sandBags) * 0.50f ); break;
 				case 20: case 21:
-					bags = (int)Math.ceil(( 5-hourglass.sandBags) * 0.81f ); break;
+					bags = (int)Math.ceil(( 5-hourglass.sandBags) * 0.80f ); break;
 			}
 
 			while (Random.Float() < MemberCard.betterItemChance()){
