@@ -69,7 +69,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Feint;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.pillager.Illusion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
@@ -1290,8 +1289,6 @@ public abstract class Mob extends Char {
 		dropBonus *= ShardOfOblivion.lootChanceMultiplier();
 
 		if (Dungeon.isChallenged(Challenges.CRAZY_LOOT) && plunderedItem != null) dropBonus /= 2f;
-
-		if (buff(Illusion.WealthTracker.class) != null) dropBonus *= 1 + buff(Illusion.WealthTracker.class).multi;
 
 		return lootChance * dropBonus;
 	}

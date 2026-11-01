@@ -27,24 +27,30 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
-import com.watabou.noosa.audio.Sample;
+import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
+import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.Collection;
 
 public class RingOfMimic extends Ring {
 
-	private static final String AC_MIMIC = "mimic";
+	private static final String AC_EXCLUDE = "exclude";
 
 	{
 		unique = true;
@@ -52,41 +58,27 @@ public class RingOfMimic extends Ring {
 
 		buffClass = Mimic.class;
 		icon = ItemSpriteSheet.Icons.SCROLL_TRANSMUTE;
-		defaultAction = AC_MIMIC;
 	}
 
 	private Ring mimicRing = null;
 	private int time = 0;
+	private boolean onCD = false;
+	private static final int START_TIME = 30;
+	private ArrayList<Ring> excluded = new ArrayList<>();
 
 	public Ring mimicRing(){
 		return mimicRing;
 	}
 
-	private int effectCooldown(){
-		int cooldown = 100;
-		if (Dungeon.hero.hasTalent(Talent.LIGHT_GREED) && !isEquipped(Dungeon.hero))
-			cooldown += 130 - 30 * Dungeon.hero.pointsInTalent(Talent.LIGHT_GREED);
-		return cooldown;
-	}
-	private static final int START_TIME = 25;
-
 	public String statsInfo() {
-		String desc = "";
-		if (time > 0) desc += Messages.get(this, "desc_effect", mimicRing.trueName()) + mimicRing.statsInfo();
-		else if (time < 0)	desc += Messages.get(this, "desc_cd");
-		else				desc += Messages.get(this, "desc_ready");
-		return desc;
-	}
-
-	public void extend(int amount){
-		if (time > 0) time += amount;
-		else time = Math.min(time + amount, 0);
-		updateQuickslot();
+		if (mimicRing != null)
+			return Messages.get(this, "desc_effect", mimicRing.trueName()) + mimicRing.statsInfo();
+		return "";
 	}
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		if (mimicRing == null) return null;
+		if (mimicRing == null || onCD) return null;
 		return new ItemSprite.Glowing(0xFFFFFF, 1);
 	}
 
@@ -94,9 +86,8 @@ public class RingOfMimic extends Ring {
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions(hero);
 		if ((isEquipped( hero ) || hero.hasTalent(Talent.LIGHT_GREED))
-				&& hero.buff(MagicImmune.class) == null
-				&& time == 0)
-			actions.add(AC_MIMIC);
+				&& hero.buff(MagicImmune.class) == null && hero.hasTalent(Talent.DECIDED_TRANSMUTE))
+			actions.add(AC_EXCLUDE);
 
 		return actions;
 	}
@@ -104,74 +95,9 @@ public class RingOfMimic extends Ring {
 	@Override
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
-		if (action.equals(AC_MIMIC)){
-			if (time != 0){
-				GLog.w(Messages.get(this, "desc_cd"));
-				return;
-			}
-			if (!isEquipped(hero) && !hero.hasTalent(Talent.LIGHT_GREED)){
-				GLog.w(Messages.get(this, "desc_cd"));
-				return;
-			}
-
-			if (curUser.hasTalent(Talent.DECIDED_TRANSMUTE)) {
-				String[] options;
-
-				Ring ring1 = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
-
-				Ring ring2;
-				do {
-					ring2 = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
-				} while (ring1.getClass() == ring2.getClass());
-
-				Ring ring3 = null;
-				if (curUser.pointsInTalent(Talent.DECIDED_TRANSMUTE) >= 2){
-					do {
-						ring3 = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
-					} while (ring1.getClass() == ring3.getClass() || ring2.getClass() == ring3.getClass());
-
-					options = new String[]{ring1.trueName(), ring2.trueName(), ring3.trueName()};
-				} else options = new String[]{ring1.trueName(), ring2.trueName()};
-
-				time = -effectCooldown();
-				BuffIndicator.refreshHero();
-				updateQuickslot();
-
-				Ring Ring2 = ring2;
-				Ring Ring3 = ring3;
-				GameScene.show(new WndOptions(new ItemSprite(this), name(), Messages.get(this, "choose"), options){
-					@Override
-					protected void onSelect(int index) {
-						super.onSelect(index);
-						switch (index){
-							case 0: mimicRing = ring1; break;
-							case 1: mimicRing = Ring2; break;
-							case 2: mimicRing = Ring3; break;
-						}
-						doEffect();
-					}
-					@Override
-					public void onBackPressed() {/*do nothing*/}
-				});
-			} else {
-				mimicRing = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
-				doEffect();
-			}
+		if (action.equals(AC_EXCLUDE)){
+			GameScene.show( new WndExclude(excluded));
 		}
-	}
-
-	private void doEffect() {
-		mimicRing.cursed = false;
-		mimicRing.levelKnown = mimicRing.cursedKnown = true;
-		mimicRing.level(level());
-		time = START_TIME;
-
-		mimicRing.activate(curUser);
-		updateQuickslot();
-		GLog.p(Messages.get(this, "desc_effect", mimicRing.trueName()));
-		Sample.INSTANCE.play(Assets.Sounds.READ);
-		curUser.sprite.operate(curUser.pos);
-		curUser.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.15f, 4);
 	}
 
 	@Override
@@ -179,33 +105,19 @@ public class RingOfMimic extends Ring {
 		if (super.doUnequip( hero, collect, single )) {
 			if (collect && hero.hasTalent(Talent.LIGHT_GREED)) {
 				activate(hero);
-			} else {
-				if (mimicRing != null) {
-					mimicRing.buff.detach();
-				}
-			}
-
+			} else if (mimicRing != null) mimicRing.buff.detach();
 			return true;
-
-		} else {
-
-			return false;
-
-		}
+		} else return false;
 	}
 
 	@Override
 	public boolean collect( Bag container ) {
 		if (super.collect(container)){
-			if (container.owner instanceof Hero
-					&& buff == null
-					&& ((Hero) container.owner).hasTalent(Talent.LIGHT_GREED)){
+			if (container.owner instanceof Hero && buff == null
+					&& ((Hero) container.owner).hasTalent(Talent.LIGHT_GREED))
 				activate(container.owner);
-			}
 			return true;
-		} else{
-			return false;
-		}
+		} else return false;
 	}
 
 	@Override
@@ -234,27 +146,49 @@ public class RingOfMimic extends Ring {
 
 	@Override
 	public String status() {
-		if (buff != null && time != 0){
-			return Integer.toString(Math.abs(time));
-		}
+		if (buff != null && !onCD) return Integer.toString(time);
 		return super.status();
 	}
 
 	public class Mimic extends RingBuff{
 		@Override
 		public boolean act() {
-			if (RingOfMimic.this.time > 0){
-				RingOfMimic.this.time--;
-				if (RingOfMimic.this.time <= 0){
-					mimicRing.buff.detach();
-					mimicRing = null;
+			if (onCD){
+				onCD = false;
+				mimicRing.activate(target);
+			} else RingOfMimic.this.time--;
 
-					RingOfMimic.this.time = START_TIME - effectCooldown();
+			if (RingOfMimic.this.time <= 0){
+				if (mimicRing != null) {
+					mimicRing.buff.detach();
 				}
-			} else if (RingOfMimic.this.time < 0) {
-				RingOfMimic.this.time++;
-				if (RingOfMimic.this.time >= 0)
-					GLog.h(Messages.get(RingOfMimic.class, "ready"));
+				Ring oldRing = mimicRing;
+				boolean isSimilar;
+
+				if (!((Hero)target).hasTalent(Talent.DECIDED_TRANSMUTE)) excluded.clear();
+				while (excluded.size() > 1 + 2 * ((Hero)target).pointsInTalent(Talent.DECIDED_TRANSMUTE))
+					excluded.remove(0);
+
+				do {
+					isSimilar = false;
+					mimicRing = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
+					for (Ring r : excluded)
+						if (r.getClass() == mimicRing.getClass()) {
+							isSimilar = true;
+							break;
+						}
+				} while ((oldRing != null && mimicRing.getClass() == oldRing.getClass())
+						|| isSimilar || target.buff(mimicRing.buffClass) != null);
+				mimicRing.cursed = false;
+				mimicRing.levelKnown = mimicRing.cursedKnown = true;
+				mimicRing.level(RingOfMimic.this.level());
+				time = START_TIME;
+
+				if (!isEquipped((Hero) target)) {
+					spend((float) Math.pow(2, 4 - ((Hero) target).pointsInTalent(Talent.LIGHT_GREED)) * 5 - 1);
+					onCD = true;
+				} else mimicRing.activate(target);
+				GLog.i(Messages.get(RingOfMimic.class, "desc_effect", mimicRing.trueName()));
 			}
 			updateQuickslot();
 
@@ -268,7 +202,7 @@ public class RingOfMimic extends Ring {
 
 	@Override
 	public int level() {
-		return Dungeon.hero == null ? 0 : Dungeon.hero.lvl/5;
+		return Dungeon.hero == null ? 0 : Dungeon.hero.lvl/6;
 	}
 
 	@Override
@@ -284,12 +218,14 @@ public class RingOfMimic extends Ring {
 
 	private static final String MIMIC_RING = "mimic_ring";
 	private static final String TIME       = "time";
+	private static final String EXCLUDED_RING = "excluded_ring";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(MIMIC_RING, mimicRing);
 		bundle.put(TIME, time);
+		bundle.put(EXCLUDED_RING, excluded);
 	}
 
 	@Override
@@ -297,5 +233,93 @@ public class RingOfMimic extends Ring {
 		super.restoreFromBundle(bundle);
 		mimicRing = (Ring) bundle.get(MIMIC_RING);
 		time = bundle.getInt(TIME);
+		excluded = new ArrayList<>((Collection<Ring>) ((Collection<?>) bundle.getCollection(EXCLUDED_RING)));
+	}
+
+	public static class WndExclude extends Window {
+		private static final int WIDTH = 120;
+
+		public WndExclude(final ArrayList<Ring> excluded){
+
+			IconTitle titlebar = new IconTitle(
+					new ItemSprite(ItemSpriteSheet.RING_MIMIC), Messages.get(RingOfMimic.class, "ac_exclude"));
+			titlebar.setRect( 0, 0, WIDTH, 0 );
+			add( titlebar );
+
+			RenderedTextBlock text = PixelScene.renderTextBlock(6);
+			text.text( Messages.get(this, "text") );
+			text.setPos(0, titlebar.bottom()+2);
+			text.maxWidth( WIDTH );
+			add(text);
+
+			int pos = 0;
+			for (Class<? extends Ring> ringCls : (Class<? extends Ring>[])Generator.Category.RING.classes) {
+
+				Ring r = Reflection.newInstance(ringCls);
+				r.levelKnown = r.cursedKnown = true;
+				r.level(Dungeon.hero.lvl / 6);
+
+				Image im = new Image(Assets.Sprites.ITEM_ICONS);
+				im.frame(ItemSpriteSheet.Icons.film.get(r.icon));
+				im.scale.set(2f);
+
+				Image target = Icons.get(Icons.TARGET);
+				target.visible = false;
+				target.alpha(0.5f);
+				for (Ring s : excluded)
+					if (s.getClass() == ringCls) {
+						target.visible = true;
+						break;
+					}
+
+				IconButton button = new IconButton(im){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						for (Ring s : excluded)
+							if (s.getClass() == ringCls) {
+								excluded.remove(s);
+								target.visible = false;
+								return;
+							}
+						if (excluded.size() < 1 + 2*Dungeon.hero.pointsInTalent(Talent.DECIDED_TRANSMUTE)){
+							excluded.add(r);
+							target.visible = true;
+						}
+					}
+
+					@Override
+					protected String hoverText() {
+						return Messages.get(ringCls, "name");
+					}
+
+					@Override
+					protected boolean onLongClick() {
+						Image im2 = new Image(Assets.Sprites.ITEM_ICONS);
+						im2.frame(ItemSpriteSheet.Icons.film.get(r.icon));
+						im2.scale.set(2f);
+						GameScene.show(new WndTitledMessage(im2, Messages.get(ringCls, "name"), r.statsInfo()));
+						return super.onLongClick();
+					}
+
+					@Override
+					protected void onRightClick() {
+						Image im2 = new Image(Assets.Sprites.ITEM_ICONS);
+						im2.frame(ItemSpriteSheet.Icons.film.get(r.icon));
+						im2.scale.set(2f);
+						GameScene.show(new WndTitledMessage(im2, Messages.get(ringCls, "name"), r.statsInfo()));
+						super.onRightClick();
+					}
+				};
+				button.setRect(2 + pos % 120, text.bottom() + 3 + (pos / 120)*20, 16, 16);
+				target.x = button.left();
+				target.y = button.top();
+				pos += 20;
+
+				add(button);
+				add(target);
+			}
+			resize(WIDTH, (int)text.bottom() + 40);
+		}
 	}
 }

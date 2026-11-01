@@ -90,7 +90,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.ElementalStrike;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.pillager.Illusion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.Endure;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.wraith.EvilUnfold;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.BodyForm;
@@ -208,6 +207,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -1368,6 +1368,11 @@ public class Hero extends Char {
 					if (hasTalent(Talent.ITEM_LEVERAGE) && !heap.autoExplored)
 						Buff.affect(this, PhysicalEmpower.class).set(Random.IntRange(pointsInTalent(Talent.ITEM_LEVERAGE), 2), 1);
 
+					if (pointsInTalent(Talent.TAILWIND_PICK) >= 2 && buff(TailwindCooldown.class) == null) {
+						Buff.affect(this, Swiftthistle.TimeBubble.class).reset(0);
+						Buff.affect(this, TailwindCooldown.class, 79);
+					}
+
 					//TODO this statement is getting silly, might be better to handle this as a propery of items
 					if (item instanceof Dewdrop
 							|| (item instanceof DwarfToken && Imp.Quest.mirrorUsed)
@@ -1918,12 +1923,6 @@ public class Hero extends Char {
 		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
 			Berserk berserk = Buff.affect(this, Berserk.class);
 			berserk.damage(damage);
-		}
-
-		if (buff(Illusion.TenacityTracker.class) != null){
-			int blocked = (int)Math.ceil(damage / 4f);
-			enemy.damage(blocked, buff(Illusion.TenacityTracker.class));
-			damage -= blocked;
 		}
 
 		if (belongings.armor() != null) {
@@ -3167,6 +3166,12 @@ public class Hero extends Char {
 		public int icon() { return BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0.7f, 0f, 0f); }
 		public float iconFadePercent() { return Math.max(0, visualcooldown() / 25); }
+	}
+
+	public static class TailwindCooldown extends FlavourBuff {
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.7f, 0.4f, 0f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 80); }
 	}
 
 	@Override
