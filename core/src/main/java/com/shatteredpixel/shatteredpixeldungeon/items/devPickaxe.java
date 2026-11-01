@@ -167,7 +167,7 @@ public class devPickaxe extends Item {
 					questDepth = Dungeon.depth;
 					Imp.Quest.reset();
 				}
-				if (m instanceof DwarfCleric && DwarfCleric.Quest.process == 0) {
+				if (m instanceof DwarfCleric && DwarfCleric.Quest.process == 0 && Dungeon.depth > 20) {
 					questDepth = Dungeon.depth;
 					DwarfCleric.Quest.reset();
 				}
@@ -269,8 +269,6 @@ public class devPickaxe extends Item {
 							if (check && text.matches("\\d+")) {
 								pickaxe.radius = Math.min(Integer.parseInt(text), 30);
 								text(Messages.get(WndSelectTerrain.class, "radius_button", pickaxe.radius));
-								AttackIndicator.updateState();
-								Dungeon.observe();
 							}
 						}
 					}));

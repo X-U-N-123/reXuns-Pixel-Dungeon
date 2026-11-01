@@ -21,9 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
-import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Awareness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
@@ -35,25 +33,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFe
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
-import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BinaryIconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
-import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
-import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
-import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
-import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
-import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.watabou.input.GameAction;
 import com.watabou.noosa.Game;
-import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
 
@@ -63,8 +51,6 @@ public class Goldarrow extends Item {
 	private static final String AC_RETURN   = "return";
 	private static final String AC_AWARE    = "aware";
 	private static final String AC_GOTO     = "goto";
-	private static final String AC_TARGET   = "target";
-	private static final String AC_DIST     = "dist";
 
     {
         defaultAction = AC_GOTO;
@@ -81,8 +67,6 @@ public class Goldarrow extends Item {
         actions.add(AC_RETURN);
         actions.add(AC_AWARE);
         actions.add(AC_GOTO);
-        actions.add(AC_TARGET);
-		actions.add(AC_DIST);
         return actions;
     }
 
@@ -149,15 +133,6 @@ public class Goldarrow extends Item {
 				});
 				defaultAction = AC_GOTO;
 				break;
-			case AC_TARGET:
-				if (TargetWindow.remember) GameScene.selectCell(targetor);
-				else GameScene.show(new TargetWindow());
-				defaultAction = AC_TARGET;
-				break;
-			case AC_DIST:
-				if (DistWindow.remember) GameScene.selectCell(distance);
-				else GameScene.show(new DistWindow());
-				defaultAction = AC_DIST;
 			default: break;
 		}
         GameScene.updateFog();
@@ -177,265 +152,4 @@ public class Goldarrow extends Item {
     public float weight(){
         return 0;
     }
-
-	private static final int GAP = 2;
-
-	private static int projectileProp = 0;
-	public static class TargetWindow extends Window {
-		private static boolean remember = false;
-		private static final boolean[] propList = new boolean[]{false, false, false, false};
-
-		public TargetWindow(){
-			int WIDTH = 120;
-
-			float btnSpace = WIDTH / 4f;
-
-			RenderedTextBlock title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(this, "title")), 9);
-			title.hardlight(TITLE_COLOR);
-			title.setPos((WIDTH-title.width())/2, GAP);
-			title.maxWidth(WIDTH - GAP * 2);
-			add(title);
-
-			RenderedTextBlock desc = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(this, "desc")), 6);
-			desc.maxWidth(WIDTH);
-			desc.setPos(0, title.bottom() + 3);
-			add(desc);
-
-			BinaryIconButton targetBtn = new BinaryIconButton(Icons.STOP_TARGET.get(), Icons.CROSS_TARGET.get(), propList[0]){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					propList[0] = checked();
-				}
-
-				@Override
-				public GameAction keyAction() {
-					return SPDAction.QUICKSLOT_1;
-				}
-
-				@Override
-				protected String hoverText() {
-					return checked() ?
-						Messages.get(TargetWindow.class, "stop_target")
-					  : Messages.get(TargetWindow.class, "cross_target");
-				}
-			};
-			targetBtn.setRect((btnSpace - 16) / 2f, desc.bottom() + GAP, 16, 16);
-			add(targetBtn);
-
-			BinaryIconButton charsBtn = new BinaryIconButton(Icons.STOP_CHARS.get(), Icons.CROSS_CHARS.get(), propList[1]){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					propList[1] = checked();
-				}
-
-				@Override
-				public GameAction keyAction() {
-					return SPDAction.QUICKSLOT_2;
-				}
-
-				@Override
-				protected String hoverText() {
-					return checked() ?
-						Messages.get(TargetWindow.class, "stop_chars")
-					  : Messages.get(TargetWindow.class, "cross_chars");
-				}
-			};
-			charsBtn.setRect(targetBtn.left() + btnSpace, targetBtn.top(), 16, 16);
-			add(charsBtn);
-
-			BinaryIconButton solidBtn = new BinaryIconButton(Icons.STOP_SOLID.get(), Icons.CROSS_SOLID.get(), propList[2]){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					propList[2] = checked();
-				}
-
-				@Override
-				public GameAction keyAction() {
-					return SPDAction.QUICKSLOT_3;
-				}
-
-				@Override
-				protected String hoverText() {
-					return checked() ?
-						Messages.get(TargetWindow.class, "stop_solid")
-					  : Messages.get(TargetWindow.class, "cross_solid");
-				}
-			};
-			solidBtn.setRect(charsBtn.left() + btnSpace, targetBtn.top(), 16, 16);
-			add(solidBtn);
-
-			BinaryIconButton softSolidBtn = new BinaryIconButton(Icons.IGNORE_SOFT_SOLID.get(), Icons.STOP_SOFT_SOLID.get(), propList[3]){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					propList[3] = checked();
-				}
-
-				@Override
-				public GameAction keyAction() {
-					return SPDAction.QUICKSLOT_4;
-				}
-
-				@Override
-				protected String hoverText() {
-					return checked() ?
-						Messages.get(TargetWindow.class, "ignore_soft_solid")
-					  : Messages.get(TargetWindow.class, "stop_soft_solid");
-				}
-			};
-			softSolidBtn.setRect(solidBtn.left() + btnSpace, targetBtn.top(), 16, 16);
-			add(softSolidBtn);
-
-			CheckBox rememberBox = new CheckBox(Messages.get(Goldarrow.class, "remember")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					remember = checked();
-				}
-			};
-			rememberBox.setRect(0, targetBtn.bottom() + GAP, WIDTH, 16);
-			add(rememberBox);
-
-			RedButton sureBtn = new RedButton(Messages.get(Goldarrow.class, "ac_target")) {
-				@Override
-				protected void onClick() {
-					hide();
-					projectileProp = 0;
-					for (int i = 0; i < propList.length; i++){
-						if (propList[i]) projectileProp |= (int)Math.pow(2, i);
-					}
-					GameScene.selectCell(targetor);
-				}
-			};
-			sureBtn.setRect(0, rememberBox.bottom() + GAP, WIDTH, 16);
-			add(sureBtn);
-
-			resize(WIDTH, (int)sureBtn.bottom() + 1);
-		}
-	}
-
-	private static Mode mode;
-	private enum Mode {MANHATTAN, PYTHAGOREAN, WALK}
-	public static class DistWindow extends Window {
-		private static boolean remember = false;
-
-		private final CheckBox manhattanBox;
-		private final CheckBox pythagoreanBox;
-		private final CheckBox walkBox;
-		public DistWindow(){
-			int WIDTH = 120;
-
-			//曼哈顿距离、行走距离、勾股距离
-			RenderedTextBlock title = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(Goldarrow.class, "ac_dist")), 9);
-			title.hardlight(TITLE_COLOR);
-			title.setPos((WIDTH-title.width())/2, GAP);
-			title.maxWidth(WIDTH - GAP * 2);
-			add(title);
-
-			RenderedTextBlock desc = PixelScene.renderTextBlock(Messages.titleCase(Messages.get(this, "desc")), 6);
-			desc.maxWidth(WIDTH);
-			desc.setPos(0, title.bottom() + 3);
-			add(desc);
-			
-			manhattanBox = new CheckBox(Messages.get(this, "manhattan")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					mode = Mode.MANHATTAN;
-					pythagoreanBox.checked(false);
-					walkBox.checked(false);
-				}
-			};
-			manhattanBox.setRect(0, desc.bottom() + GAP, WIDTH, 16);
-			add(manhattanBox);
-
-			pythagoreanBox = new CheckBox(Messages.get(this, "pythagorean")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					mode = Mode.PYTHAGOREAN;
-					manhattanBox.checked(false);
-					walkBox.checked(false);
-				}
-			};
-			pythagoreanBox.setRect(0, manhattanBox.bottom() + GAP, WIDTH, 16);
-			add(pythagoreanBox);
-
-			walkBox = new CheckBox(Messages.get(this, "walk")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					mode = Mode.WALK;
-					manhattanBox.checked(false);
-					pythagoreanBox.checked(false);
-				}
-			};
-			walkBox.setRect(0, pythagoreanBox.bottom() + GAP, WIDTH, 16);
-			add(walkBox);
-
-			CheckBox rememberBox = new CheckBox(Messages.get(Goldarrow.class, "remember")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					remember = checked();
-				}
-			};
-			rememberBox.setRect(0, walkBox.bottom() + GAP, WIDTH / 2 - 1, 16);
-			add(rememberBox);
-
-			RedButton sureBtn = new RedButton(Messages.get(Goldarrow.class, "ac_dist")) {
-				@Override
-				protected void onClick() {
-					super.onClick();
-					hide();
-					GameScene.selectCell(distance);
-				}
-			};
-			sureBtn.setRect(rememberBox.right() + GAP, walkBox.bottom() + GAP, WIDTH / 2 - 1, 16);
-			add(sureBtn);
-
-			resize(WIDTH, (int)sureBtn.bottom() + 1);
-		}
-	}
-
-	private static final CellSelector.Listener targetor = new CellSelector.Listener() {
-		@Override public String prompt() {
-			return Messages.get(TargetWindow.class, "target");
-		}
-		@Override public void onSelect(Integer cell) {
-			if (cell == null) return;
-			if (cell == Dungeon.hero.pos) TargetWindow.remember = false;
-			Ballistica trajectory = new Ballistica(curUser.pos, cell, projectileProp);
-			curUser.sprite.attack(cell);
-			for (int i : trajectory.path){
-				if (i == trajectory.collisionPos)
-					GameScene.targetedCell(i, Window.XUN_COLOR, -1);
-				GameScene.checkedCell(i, curUser.pos);
-			}
-			Sample.INSTANCE.play(Assets.Sounds.SCAN);
-		}
-	};
-
-	private static final CellSelector.Listener distance = new CellSelector.Listener() {
-		@Override public String prompt() {
-			return Messages.get(TargetWindow.class, "target");
-		}
-		@Override public void onSelect(Integer cell) {
-			if (cell == null || !Dungeon.level.insideMap(cell)) return;
-			if (cell == Dungeon.hero.pos) DistWindow.remember = false;
-			float dist;
-			switch (mode){
-				case PYTHAGOREAN: dist = Dungeon.level.trueDistance(Dungeon.hero.pos, cell); break;
-				case WALK:        dist = Dungeon.level.distance(Dungeon.hero.pos, cell); break;
-				case MANHATTAN: default:
-					dist = Math.abs( Dungeon.hero.pos / Dungeon.level.width() - cell / Dungeon.level.width() )
-							+ Math.abs( Dungeon.hero.pos % Dungeon.level.width() - cell % Dungeon.level.width() );
-					break;
-			}
-			GLog.h(Messages.get(Goldarrow.class, "dist", dist));
-		}
-	};
 }

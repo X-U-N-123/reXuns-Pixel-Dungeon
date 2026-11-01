@@ -88,8 +88,8 @@ public class ItemSpriteSheet {
 
 	private static final int UNCOLLECTIBLE  = xy(19, 1);   //14 slots
 	public static final int GOLD            = UNCOLLECTIBLE+0;
-	public static final int ENERGY          = UNCOLLECTIBLE+1;
-
+	public static final int SINGLE_GOLD     = UNCOLLECTIBLE+1;
+	public static final int ENERGY          = UNCOLLECTIBLE+2;
 	public static final int DEWDROP         = UNCOLLECTIBLE+3;
 	public static final int PETAL           = UNCOLLECTIBLE+4;
 	public static final int SANDBAG         = UNCOLLECTIBLE+5;
@@ -101,8 +101,8 @@ public class ItemSpriteSheet {
 	public static final int BONE_THROWER    = UNCOLLECTIBLE+11;
 	static{
 		assignItemRect(GOLD,        15, 13);
+		assignItemRect(SINGLE_GOLD, 9,  9);
 		assignItemRect(ENERGY,      16, 16);
-
 		assignItemRect(DEWDROP,     10, 10);
 		assignItemRect(PETAL,       8,  8);
 		assignItemRect(SANDBAG,     10, 10);
@@ -185,6 +185,7 @@ public class ItemSpriteSheet {
 	public static final int PART                = MISC_CONSUMABLE +23;
 	public static final int DEV_SPYGLASS        = MISC_CONSUMABLE +24;
 	public static final int SATCHEL             = MISC_CONSUMABLE +25;
+	public static final int RANGEFINDER         = MISC_CONSUMABLE +26;
 	static{
 		assignItemRect(ANKH,            10, 16);
 		assignItemRect(STYLUS,          12, 13);
@@ -216,6 +217,7 @@ public class ItemSpriteSheet {
 		assignItemRect(SHIELD,          15, 16);
 		assignItemRect(DEV_PICKAXE,     14, 14);
 		assignItemRect(DEV_SPYGLASS,    15, 15);
+		assignItemRect(RANGEFINDER,		14, 14);
 	}
 	
 	private static final int BOMBS          = xy(1, 4);   //16 slots

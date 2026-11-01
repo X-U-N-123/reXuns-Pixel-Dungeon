@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -52,6 +53,7 @@ public class Gold extends Item {
 	
 	public Gold( int value ) {
 		this.quantity = value;
+		if (quantity <= 1) image = ItemSpriteSheet.SINGLE_GOLD;
 	}
 	
 	@Override
@@ -97,7 +99,16 @@ public class Gold extends Item {
 	@Override
 	public Item random() {
 		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
+		image = ItemSpriteSheet.GOLD;
 		return this;
 	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		if (quantity > 1) image = ItemSpriteSheet.GOLD;
+		else image = ItemSpriteSheet.SINGLE_GOLD;
+	}
+
 	public static class Scrooge extends FlavourBuff{ {actPriority = HERO_PRIO+1;} }
 }

@@ -64,6 +64,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Goldarrow;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
+import com.shatteredpixel.shatteredpixeldungeon.items.Rangefinder;
 import com.shatteredpixel.shatteredpixeldungeon.items.Satchel;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
@@ -254,6 +255,7 @@ public enum HeroClass {
 		new devShield().collect();
 		new devPickaxe().collect();
 		new devSpyglass().collect();
+		new Rangefinder().collect();
 
 		for (int s = 0; s < QuickSlot.SIZE; s++) {
 			if (Dungeon.quickslot.getItem(s) == null) {
