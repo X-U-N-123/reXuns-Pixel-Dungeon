@@ -62,12 +62,12 @@ public class WndSettings extends WndTabbed {
 	private static final int BTN_HEIGHT	    = 16;
 	private static final float GAP          = 1;
 
-	private DisplayTab  display;
-	private UITab       ui;
-	private InputTab    input;
-	private DataTab     data;
-	private AudioTab    audio;
-	private LangsTab    langs;
+	private final DisplayTab  display;
+	private final UITab       ui;
+	private final InputTab    input;
+	private final DataTab     data;
+	private final AudioTab    audio;
+	private final LangsTab    langs;
 
 	public static int last_index = 0;
 
@@ -367,6 +367,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkFont;
 		CheckBox chkVibrate;
 		CheckBox chkFastTransition;
+		CheckBox chkDropOne;
 
 		@Override
 		protected void createChildren() {
@@ -422,12 +423,12 @@ public class WndSettings extends WndTabbed {
 					protected void onClick() {
 						ShatteredPixelDungeon.scene().addToFront(new Window(){
 
-							RenderedTextBlock barDesc;
-							RedButton btnSplit; RedButton btnGrouped; RedButton btnCentered;
-							CheckBox chkQuickSwapper;
-							RenderedTextBlock swapperDesc;
-							CheckBox chkFlipToolbar;
-							CheckBox chkFlipTags;
+							final RenderedTextBlock barDesc;
+							final RedButton btnSplit; final RedButton btnGrouped; final RedButton btnCentered;
+							final CheckBox chkQuickSwapper;
+							final RenderedTextBlock swapperDesc;
+							final CheckBox chkFlipToolbar;
+							final CheckBox chkFlipTags;
 
 							{
 								barDesc = PixelScene.renderTextBlock(Messages.get(WndSettings.UITab.this, "mode"), 9);
@@ -574,6 +575,18 @@ public class WndSettings extends WndTabbed {
 			}
 			add(chkFastTransition);
 
+			chkDropOne = new CheckBox(Messages.get(this, "drop_one")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.dropOne(checked());
+				}
+			};
+			if (chkDropOne.active) {
+				chkDropOne.checked(SPDSettings.dropOne());
+			}
+			add(chkDropOne);
+
 			sep2 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep2);
 
@@ -640,11 +653,14 @@ public class WndSettings extends WndTabbed {
 
 			if (width > 200){
 				if (btnToolbarSettings != null) {
-					btnToolbarSettings.setRect(0, height + GAP, width/2-1, BTN_HEIGHT);
+					btnToolbarSettings.setRect(0, height + GAP, width, BTN_HEIGHT);
+					height = btnToolbarSettings.bottom();
 				} else {
-					chkFlipTags.setRect(0, height + GAP, width/2-1, BTN_HEIGHT);
+					chkFlipTags.setRect(0, height + GAP, width, BTN_HEIGHT);
+					height = chkFlipTags.bottom();
 				}
-				chkFastTransition.setRect(width/2+1, height + GAP, width/2-1, BTN_HEIGHT);
+				chkFastTransition.setRect(0, height + GAP, width/2-1, BTN_HEIGHT);
+				chkDropOne.setRect(width/2+1, height + GAP, width/2-1, BTN_HEIGHT);
 				height = chkFastTransition.bottom();
 			} else {
 				if (btnToolbarSettings != null) {
@@ -656,6 +672,8 @@ public class WndSettings extends WndTabbed {
 				}
 				chkFastTransition.setRect(0, height + GAP, width, BTN_HEIGHT);
 				height = chkFastTransition.bottom();
+				chkDropOne.setRect(0, height + GAP, width, BTN_HEIGHT);
+				height = chkDropOne.bottom();
 			}
 			sep2.size(width, 1);
 			sep2.y = height + GAP;
@@ -663,13 +681,12 @@ public class WndSettings extends WndTabbed {
 			if (width > 200) {
 				chkFont.setRect(0, sep2.y + 1 + GAP, width/2-1, BTN_HEIGHT);
 				chkVibrate.setRect(chkFont.right()+2, chkFont.top(), width/2-1, BTN_HEIGHT);
-				height = chkVibrate.bottom();
 
 			} else {
 				chkFont.setRect(0, sep2.y + 1 + GAP, width, BTN_HEIGHT);
 				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
-				height = chkVibrate.bottom();
 			}
+			height = chkVibrate.bottom();
 		}
 
 	}
@@ -953,8 +970,7 @@ public class WndSettings extends WndTabbed {
             sep3 = new ColorBlock(1, 1, 0xFF000000);
             add(sep3);
 
-			if (DeviceCompat.isDesktop() && false){
-
+			if (DeviceCompat.isDesktop()){
 				chkMusicBG = new CheckBox( Messages.get(this, "music_bg") ){
 					@Override
 					protected void onClick() {
@@ -1013,14 +1029,10 @@ public class WndSettings extends WndTabbed {
             chkUseOldMusic.setRect(0, sep3.y + 1 + GAP, width, BTN_HEIGHT);
             height = chkUseOldMusic.bottom();
 
-			if (chkMusicBG != null)
-				if (width > 200){
-                    chkUseOldMusic.setSize(width/2-1, BTN_HEIGHT);
-                    chkMusicBG.setRect(chkUseOldMusic.right() + 2, sep3.y + 1 + GAP, width/2-1, BTN_HEIGHT);
-                } else {
-                    chkMusicBG.setRect(0, chkUseOldMusic.bottom() + GAP, width, BTN_HEIGHT);
-                    height = chkMusicBG.bottom();
-                }
+			if (chkMusicBG != null) {
+				chkMusicBG.setRect(0, height + GAP, width, BTN_HEIGHT);
+				height = chkMusicBG.bottom();
+			}
         }
 	}
 

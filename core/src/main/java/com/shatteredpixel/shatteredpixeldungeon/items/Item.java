@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -42,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Longinus;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
@@ -110,17 +112,13 @@ public class Item implements Bundlable {
 
 	public int customNoteID = -1;
 
-	public static final Comparator<Item> itemComparator = new Comparator<Item>() {
-		@Override
-		public int compare( Item lhs, Item rhs ) {
-			return Generator.Category.order( lhs ) - Generator.Category.order( rhs );
-		}
-	};
+	public static final Comparator<Item> itemComparator =
+			(lhs, rhs) -> Generator.Category.order( lhs ) - Generator.Category.order( rhs );
 	
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = new ArrayList<>();
 		actions.add( AC_DROP );
-		if (quantity > 1) actions.add( AC_DROPONE );
+		if (quantity > 1 && SPDSettings.dropOne()) actions.add( AC_DROPONE );
 		actions.add( AC_THROW );
 		return actions;
 	}
@@ -176,25 +174,20 @@ public class Item implements Bundlable {
 		GameScene.cancel();
 		curUser = hero;
 		curItem = this;
-		
-		if (action.equals( AC_DROP )) {
-			
-			if (hero.belongings.backpack.contains(this) || isEquipped(hero)) {
-				doDrop(hero);
-			}
-			
-		} else if (action.equals( AC_THROW )) {
-			
-			if (hero.belongings.backpack.contains(this) || isEquipped(hero)) {
-				doThrow(hero);
-			}
-			
-		} else if (action.equals( AC_DROPONE )) {
 
-			if (hero.belongings.backpack.contains(this) || isEquipped(hero)) {
-				dropOne(hero);
-			}
-
+		switch (action) {
+			case AC_DROP:
+				if (hero.belongings.backpack.contains(this) || isEquipped(hero))
+					doDrop(hero);
+				break;
+			case AC_THROW:
+				if (hero.belongings.backpack.contains(this) || isEquipped(hero))
+					doThrow(hero);
+				break;
+			case AC_DROPONE:
+				if (hero.belongings.backpack.contains(this) || isEquipped(hero))
+					dropOne(hero);
+				break;
 		}
 	}
 
@@ -384,10 +377,9 @@ public class Item implements Bundlable {
 			
 			return null;
 			
-		} else
-		if (quantity == 1) {
+		} else if (quantity == 1) {
 
-			if (stackable){
+			if (stackable || this instanceof Longinus){
 				Dungeon.quickslot.convertToPlaceholder(this);
 			}
 

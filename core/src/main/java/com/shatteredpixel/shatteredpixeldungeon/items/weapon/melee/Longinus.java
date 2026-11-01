@@ -63,15 +63,9 @@ public class Longinus extends MeleeWeapon {
 
 	@Override
 	public int throwPos(Hero user, int dst) {
-
-		int projecting = 0;
-		if (hasEnchant(Projecting.class, user)){
-			projecting += 4;
-		}
-
-		if (projecting > 0
+		if (hasEnchant(Projecting.class, user) && thrownAttack
 				&& (Dungeon.level.passable[dst] || Dungeon.level.avoid[dst] || Actor.findChar(dst) != null)
-				&& Dungeon.level.distance(user.pos, dst) <= Math.round(projecting * Enchantment.genericProcChanceMultiplier(user))){
+				&& Dungeon.level.distance(user.pos, dst) <= Math.round(4 * Enchantment.genericProcChanceMultiplier(user))){
 			return dst;
 		} else {
 			return super.throwPos(user, dst);
@@ -79,16 +73,21 @@ public class Longinus extends MeleeWeapon {
 	}
 
 	@Override
+	public void execute(Hero hero, String action) {
+		usesTargeting = action.equals(AC_THROW) && isEquipped(hero);
+		super.execute(hero, action);
+	}
+
+	@Override
 	public void cast(Hero user, int dst) {
-		if (isEquipped(user)) thrownAttack = true;
+		if (isEquipped(user) && STRReq() <= curUser.STR()) thrownAttack = true;
 		super.cast(user, dst);
 	}
 
 	@Override
 	protected void onThrow(int cell) {
 		Char ch = Actor.findChar(cell);
-		if (ch != null && ch.alignment != Char.Alignment.ALLY && thrownAttack && STRReq() <= curUser.STR()
-				&& curUser.shoot(ch, this)){
+		if (ch != null && ch.alignment != Char.Alignment.ALLY && thrownAttack && curUser.shoot(ch, this)){
 
 			Buff.affect(curUser, CircleBack.class).setup(this, cell, Dungeon.depth, Dungeon.branch, 5);
 			if (ch.isAlive()) Buff.prolong(ch, Roots.class, 2);
@@ -206,6 +205,7 @@ public class Longinus extends MeleeWeapon {
 								detach();
 
 								longinus.doEquip((Hero) target);
+								Dungeon.quickslot.replacePlaceholder(longinus);
 								Sample.INSTANCE.play(Assets.Sounds.ITEM);
 								GameScene.pickUp(longinus, Dungeon.hero.pos);
 								longinus.thrownAttack = false;

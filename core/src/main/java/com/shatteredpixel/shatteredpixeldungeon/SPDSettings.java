@@ -129,6 +129,7 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_SYSTEMFONT	= "system_font";
 	public static final String KEY_VIBRATION    = "vibration";
 	public static final String KEY_TRANSITION	= "fast_transition";
+	public static final String KEY_DROP_ONE		= "drop_one";
 
 	public static final String KEY_GAMES_SORT    = "games_sort";
 
@@ -206,6 +207,14 @@ public class SPDSettings extends GameSettings {
 
 	public static boolean fastTransition(){
 		return getBoolean(KEY_TRANSITION, false);
+	}
+
+	public static void dropOne(boolean value){
+		put(KEY_DROP_ONE, value);
+	}
+
+	public static boolean dropOne(){
+		return getBoolean(KEY_DROP_ONE, true);
 	}
 
 	public static String gamesInProgressSort(){
