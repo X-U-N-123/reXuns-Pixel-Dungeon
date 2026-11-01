@@ -203,7 +203,7 @@ public class Imp extends NPC {
 		//variables shared by both quests
 		private static boolean given;
 		private static boolean completed;
-		public static Item reward; //just used to hold the reward if her's inventory is full in new version
+		public static Item reward; //just used to hold the reward if hero's inventory is full in new version
 
 		//variables exclusive to new quest
 		public static ArrayList<Item> rewardOptions = new ArrayList<>();
@@ -271,7 +271,7 @@ public class Imp extends NPC {
 				if (node.contains( OLD_QUEST )){
 					oldQuest = node.getBoolean( OLD_QUEST );
 				} else {
-					oldQuest = true;
+					oldQuest = false;
 				}
 				if (oldQuest){
 					alternative	= node.getBoolean( ALTERNATIVE );

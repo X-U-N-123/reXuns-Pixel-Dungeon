@@ -85,7 +85,22 @@ public class Gold extends Item {
 		
 		return true;
 	}
-	
+
+	@Override
+	public Item merge(Item other) {
+		super.merge(other);
+		if (quantity > 1 ) image = ItemSpriteSheet.GOLD;
+		return this;
+	}
+
+	@Override
+	public Item quantity(int value) {
+		super.quantity(value);
+		if (quantity > 1) image = ItemSpriteSheet.GOLD;
+		else image = ItemSpriteSheet.SINGLE_GOLD;
+		return this;
+	}
+
 	@Override
 	public boolean isUpgradable() {
 		return false;
