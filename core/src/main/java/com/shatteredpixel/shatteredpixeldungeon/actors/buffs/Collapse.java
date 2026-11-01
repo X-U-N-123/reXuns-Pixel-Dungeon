@@ -78,12 +78,12 @@ public class Collapse extends Buff {
 
             if (magnitude > magnitudeBefore){
                 GLog.w(Messages.get(this, "danger"+ (magnitude-1) ));
-                Sample.INSTANCE.play(Assets.Sounds.ROCKS, magnitude + 0.3f);
-                GameScene.shake(magnitude, magnitude + 0.3f);
+                Sample.INSTANCE.play(Assets.Sounds.ROCKS, magnitude * 0.2f + 0.5f);
+                GameScene.shake(magnitude, magnitude * 0.2f + 0.3f);
                 ((Hero)target).interrupt();
             }
         }
-        if (totalTime % timePerLevel == 0){
+        if (totalTime % timePerLevel == 0 && totalTime > 0){
             GLog.n(Messages.get(this, "collapse", totalTime / timePerLevel));
             if (timeRemain() == 0) {
                 Sample.INSTANCE.play(Assets.Sounds.ROCKS);

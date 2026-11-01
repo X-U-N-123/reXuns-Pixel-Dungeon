@@ -2856,7 +2856,6 @@ public class Hero extends Char {
 			int door = Dungeon.level.map[doorCell];
 
 			WornKey.keyRecharge skele = buff(WornKey.keyRecharge.class);
-			WornKey.KeyReplacementTracker keyUseTrack = buff(WornKey.KeyReplacementTracker.class);
 
 			if (skele != null && skele.isCursed() && Random.Int(6) != 0){
 				GLog.n(Messages.get(this, "key_distracted"));
@@ -2869,9 +2868,6 @@ public class Hero extends Char {
 				} else if (door == Terrain.LOCKED_DOOR) {
 					hasKey = Notes.remove(new IronKey(Dungeon.depth));
 					if (hasKey) {
-						if (keyUseTrack != null){
-							keyUseTrack.processIronLockOpened();
-						}
 						Level.set(doorCell, Terrain.DOOR);
 					}
 				} else if (door == Terrain.HERO_LKD_DR) {
@@ -2881,9 +2877,6 @@ public class Hero extends Char {
 				} else if (door == Terrain.CRYSTAL_DOOR) {
 					hasKey = Notes.remove(new CrystalKey(Dungeon.depth));
 					if (hasKey) {
-						if (keyUseTrack != null){
-							keyUseTrack.processCrystalLockOpened();
-						}
 						Level.set(doorCell, Terrain.EMPTY);
 						Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 						CellEmitter.get( doorCell ).start( Speck.factory( Speck.DISCOVER ), 0.025f, 20 );
@@ -2904,7 +2897,6 @@ public class Hero extends Char {
 			
 			Heap heap = Dungeon.level.heaps.get( curAction.dst );
 			WornKey.keyRecharge skele = buff(WornKey.keyRecharge.class);
-			WornKey.KeyReplacementTracker keyUseTrack = buff(WornKey.KeyReplacementTracker.class);
 
 			if (skele != null && skele.isCursed()
 					&& (heap.type == Type.LOCKED_CHEST || heap.type == Type.CRYSTAL_CHEST)
@@ -2919,15 +2911,9 @@ public class Hero extends Char {
 				} else if (heap.type == Type.LOCKED_CHEST){
 					//keys currently do not work in sub-floors
 					hasKey = Dungeon.branch == 0 && Notes.remove(new GoldenKey(Dungeon.depth));
-					if (hasKey && keyUseTrack != null){
-						keyUseTrack.processGoldLockOpened();
-					}
 				} else if (heap.type == Type.CRYSTAL_CHEST){
 					//keys currently do not work in sub-floors
 					hasKey = Dungeon.branch == 0 && Notes.remove(new CrystalKey(Dungeon.depth));
-					if (hasKey && keyUseTrack != null){
-						keyUseTrack.processCrystalLockOpened();
-					}
 				}
 
 				if (hasKey) {

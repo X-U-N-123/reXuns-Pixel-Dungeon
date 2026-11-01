@@ -72,7 +72,7 @@ public class SandalsOfNature extends Artifact {
 	{
 		image = ItemSpriteSheet.ARTIFACT_SANDALS;
 
-		levelCap = 3;
+		levelCap = 5;
 
 		charge = 0;
 		chargeCap = 100;
@@ -190,12 +190,12 @@ public class SandalsOfNature extends Artifact {
 	@Override
 	public String name() {
 		if (level() == 0)   return super.name();
-		else                return Messages.get(this, "name_" + level());
+		else                return Messages.get(this, "name_" + (level()+1)/2);
 	}
 
 	@Override
 	public String desc() {
-		String desc = Messages.get(this, "desc_" + (level()+1));
+		String desc = Messages.get(this, "desc_" + (level()+3)/2);
 
 		if ( isEquipped ( Dungeon.hero ) ) {
 			desc += "\n\n";
@@ -223,17 +223,17 @@ public class SandalsOfNature extends Artifact {
 
 	@Override
 	public Item upgrade() {
-		if (level() < 0)        image = ItemSpriteSheet.ARTIFACT_SANDALS;
-		else if (level() == 0)  image = ItemSpriteSheet.ARTIFACT_SHOES;
-		else if (level() == 1)  image = ItemSpriteSheet.ARTIFACT_BOOTS;
-		else if (level() >= 2)  image = ItemSpriteSheet.ARTIFACT_GREAVES;
+		if (level() >= 4)  image = ItemSpriteSheet.ARTIFACT_GREAVES;
+		else if (level() >= 2)  image = ItemSpriteSheet.ARTIFACT_BOOTS;
+		else if (level() >= 0)  image = ItemSpriteSheet.ARTIFACT_SHOES;
+		else 					image = ItemSpriteSheet.ARTIFACT_SANDALS;
 		return super.upgrade();
 	}
 
 	public boolean canUseSeed(Item item){
 		return item instanceof Plant.Seed
 				&& !seeds.contains(item.getClass())
-				&& (level() < 3 || curSeedEffect != item.getClass());
+				&& (level() < 5 || curSeedEffect != item.getClass());
 	}
 
 	@Override
@@ -263,17 +263,17 @@ public class SandalsOfNature extends Artifact {
 		}
 		curSeedEffect = bundle.getClass(CUR_SEED_EFFECT);
 
-		if (level() == 1)  image = ItemSpriteSheet.ARTIFACT_SHOES;
-		else if (level() == 2)  image = ItemSpriteSheet.ARTIFACT_BOOTS;
-		else if (level() >= 3)  image = ItemSpriteSheet.ARTIFACT_GREAVES;
+		if (level() >= 5)  image = ItemSpriteSheet.ARTIFACT_GREAVES;
+		else if (level() >= 3)  image = ItemSpriteSheet.ARTIFACT_BOOTS;
+		else if (level() >= 1)  image = ItemSpriteSheet.ARTIFACT_SHOES;
 	}
 
 	public class Naturalism extends ArtifactBuff{
 		public void charge() {
 			if ((cursed && Dungeon.hero.pointsInTalent(Talent.CURSED_POWER) < 3) || target.buff(MagicImmune.class) != null) return;
 			if (charge < chargeCap){
-				//0.5 charge per grass at +0, up to 1.5 at +10
-				float chargeGain = (3f + 2*level())/6f;
+				//0.5 charge per grass at +0, up to 2 at +10
+				float chargeGain = (2.5f + 1.5f*level())/5;
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target, this);
 				partialCharge += Math.max(0, chargeGain);
 				while (partialCharge >= 1){
@@ -305,8 +305,8 @@ public class SandalsOfNature extends Artifact {
 
 		@Override
 		public void onSelect( Item item ) {
-			if (item != null && item instanceof Plant.Seed) {
-				if (level() < 3) seeds.add(0, item.getClass());
+			if (item instanceof Plant.Seed) {
+				if (level() < 5) seeds.add(0, item.getClass());
 				curSeedEffect = item.getClass();
 
 				Hero hero = Dungeon.hero;
@@ -314,11 +314,11 @@ public class SandalsOfNature extends Artifact {
 				Sample.INSTANCE.play( Assets.Sounds.PLANT );
 				hero.busy();
 				hero.spend( Actor.TICK );
-				if (seeds.size() >= 3+(level()*3)){
+				if (seeds.size() >= 2+(level()*2)){
 					seeds.clear();
 					upgrade();
-					Catalog.countUses(SandalsOfNature.class, level() == 3 ? 4 : 3);
-					if (level() >= 1 && level() <= 3) {
+					Catalog.countUses(SandalsOfNature.class, 2);
+					if (level() >= 1 && level() <= 5) {
 						GLog.p( Messages.get(SandalsOfNature.class, "levelup") );
 					}
 

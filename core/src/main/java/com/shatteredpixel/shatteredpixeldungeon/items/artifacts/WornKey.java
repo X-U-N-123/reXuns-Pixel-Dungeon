@@ -26,7 +26,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -40,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -50,16 +50,16 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 public class WornKey extends Artifact {
 
@@ -76,14 +76,16 @@ public class WornKey extends Artifact {
     }
 
     public static final String AC_INSERT = "INSERT";
+    public static final String AC_PAIR = "PAIR";
 
     @Override
     public ArrayList<String> actions(Hero hero) {
         ArrayList<String> actions = super.actions(hero);
-        if (isEquipped(hero)
-        && hero.buff(MagicImmune.class) == null
-        && (!cursed || hero.pointsInTalent(Talent.CURSED_POWER) >= 3)) {
+        if (isEquipped(hero) && hero.buff(MagicImmune.class) == null
+                && (!cursed || hero.pointsInTalent(Talent.CURSED_POWER) >= 3)) {
             actions.add(AC_INSERT);
+            if (!Notes.getRecords(Notes.KeyRecord.class).isEmpty())
+                actions.add(AC_PAIR);
         }
         return actions;
     }
@@ -108,23 +110,47 @@ public class WornKey extends Artifact {
                 GameScene.selectCell(targeter);
             }
 
-        }
-    }
+        } else if (action.equals(AC_PAIR)) {
+            GameScene.show(new WndOptions(new ItemSprite(this), Messages.get(this, "ac_pair"), Messages.get(this, "pair_desc"),
+                Messages.get(IronKey.class, "name"), Messages.get(GoldenKey.class, "name"), Messages.get(CrystalKey.class, "name")){
+                    @Override
+                    protected void onSelect(int index) {
+                        super.onSelect(index);
+                        Key key;
+                        int lvlToGain;
+                        switch (index){
+                            default: case 0:
+                                key = new IronKey(); lvlToGain = 1;
+                                break;
+                            case 1: key = new GoldenKey(); lvlToGain = 2;
+                                break;
+                            case 2: key = new CrystalKey(); lvlToGain = 4;
+                                break;
+                        }
+                        for (int depth = 1; depth < 25; depth++) {
+                            key.depth = depth;
+                            if (Notes.keyCount(key) > 0){
+                                Notes.remove(key);
+                                Catalog.countUse(key.getClass());
 
-    //levels when used, with bonus xp for opening locks that could be opened with keys
-    public void gainExp( int xpGain ){
-        if (level() == levelCap){
-            return;
-        }
+                                exp += lvlToGain;
+                                if (exp >= 2) GLog.p(Messages.get(WornKey.this, "levelup"));
+                                while (exp >= 2 && level() < levelCap){
+                                    upgrade();
+                                    exp -= 2;
+                                    Catalog.countUse(WornKey.class);
+                                }
 
-        exp += xpGain;
-        if (exp > 4+level()){
-            exp -= 4+level();
-            upgrade();
-            GLog.p(Messages.get(this, "levelup"));
-            Catalog.countUse(WornKey.class);
+                                hero.sprite.operate(hero.pos);
+                                hero.spendAndNext(2 * Actor.TICK);
+                                Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
+                                return;
+                            }
+                        }
+                        GLog.w(Messages.get(WornKey.this, "no_key", key.name()));
+                    }
+            });
         }
-
     }
 
     public CellSelector.Listener targeter = new CellSelector.Listener(){
@@ -157,11 +183,9 @@ public class WornKey extends Artifact {
                         curUser.sprite.operate(target, new Callback() {
                             @Override
                             public void call() {
-                                Buff.affect(curUser, KeyReplacementTracker.class).processIronLockOpened();
                                 Level.set(target, Terrain.DOOR);
                                 GameScene.updateMap(target);
                                 charge -= 1;
-                                gainExp(2 + 1);
 								Talent.onArtifactUsed(Dungeon.hero);
                                 curUser.spendAndNext(Actor.TICK);
                                 curUser.sprite.idle();
@@ -195,11 +219,9 @@ public class WornKey extends Artifact {
                         curUser.sprite.operate(target, new Callback() {
                             @Override
                             public void call() {
-                                Buff.affect(curUser, KeyReplacementTracker.class).processCrystalLockOpened();
                                 Level.set(target, Terrain.EMPTY);
                                 GameScene.updateMap(target);
                                 charge -= 5;
-                                gainExp(2 + 5);
 								Talent.onArtifactUsed(Dungeon.hero);
                                 Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
                                 CellEmitter.get( target ).start( Speck.factory( Speck.DISCOVER ), 0.025f, 20 );
@@ -253,7 +275,6 @@ public class WornKey extends Artifact {
                                 Level.set(target, Terrain.HERO_LKD_DR);
                                 GameScene.updateMap(target);
                                 charge -= 2;
-                                gainExp(2);
 								Talent.onArtifactUsed(Dungeon.hero);
                                 curUser.spendAndNext(Actor.TICK);
                                 curUser.sprite.idle();
@@ -287,10 +308,8 @@ public class WornKey extends Artifact {
                         curUser.sprite.operate(target, new Callback() {
                             @Override
                             public void call() {
-                                Buff.affect(curUser, KeyReplacementTracker.class).processGoldLockOpened();
                                 Dungeon.level.heaps.get(target).open(curUser);
                                 charge -= 2;
-                                gainExp(2 + 2);
 								Talent.onArtifactUsed(Dungeon.hero);
                                 curUser.spendAndNext(Actor.TICK);
                                 curUser.sprite.idle();
@@ -308,10 +327,8 @@ public class WornKey extends Artifact {
                         curUser.sprite.operate(target, new Callback() {
                             @Override
                             public void call() {
-                                Buff.affect(curUser, KeyReplacementTracker.class).processCrystalLockOpened();
                                 Dungeon.level.heaps.get(target).open(curUser);
                                 charge -= 5;
-                                gainExp(2 + 5);
 								Talent.onArtifactUsed(Dungeon.hero);
                                 curUser.spendAndNext(Actor.TICK);
                                 curUser.sprite.idle();
@@ -362,7 +379,6 @@ public class WornKey extends Artifact {
                         }
 
                         charge -= 2;
-                        gainExp(2);
 
                         Dungeon.observe();
                         GameScene.updateFog();
@@ -555,124 +571,6 @@ public class WornKey extends Artifact {
         @Override
         public String tileDesc() {
             return Messages.get(this, "desc");
-        }
-
-    }
-
-    public static class KeyReplacementTracker extends Buff {
-
-        public int[] ironKeysNeeded, goldenKeysNeeded, crystalKeysNeeded;
-
-        {
-            revivePersists = true;
-            ironKeysNeeded = new int[26];
-            Arrays.fill(ironKeysNeeded, -1);
-            goldenKeysNeeded = new int[26];
-            Arrays.fill(goldenKeysNeeded, -1);
-            crystalKeysNeeded = new int[26];
-            Arrays.fill(crystalKeysNeeded, -1);
-        }
-
-        public void setupKeysForDepth(){
-            ironKeysNeeded[Dungeon.depth] = 0;
-            goldenKeysNeeded[Dungeon.depth] = 0;
-            crystalKeysNeeded[Dungeon.depth] = 0;
-
-            for (Heap h : Dungeon.level.heaps.valueList()){
-                if (h.type == Heap.Type.LOCKED_CHEST){
-                    goldenKeysNeeded[Dungeon.depth]++;
-                } else if (h.type == Heap.Type.CRYSTAL_CHEST){
-                    crystalKeysNeeded[Dungeon.depth]++;
-                }
-            }
-
-            for (int i = 0; i < Dungeon.level.length(); i++){
-                if (Dungeon.level.map[i] == Terrain.LOCKED_DOOR){
-                    ironKeysNeeded[Dungeon.depth]++;
-                } else if (Dungeon.level.map[i] == Terrain.CRYSTAL_DOOR){
-                    crystalKeysNeeded[Dungeon.depth]++;
-                }
-            }
-        }
-
-		//used if a level was reset, e.g. via unblessed ankh vs. boss
-		public void clearDepth(){
-			ironKeysNeeded[Dungeon.depth] = -1;
-			goldenKeysNeeded[Dungeon.depth] = -1;
-			crystalKeysNeeded[Dungeon.depth] = -1;
-		}
-
-        public void processIronLockOpened(){
-            if (ironKeysNeeded[Dungeon.depth] == -1){
-                setupKeysForDepth();
-            }
-            ironKeysNeeded[Dungeon.depth] -= 1;
-            processExcessKeys();
-        }
-
-        public void processGoldLockOpened(){
-            if (goldenKeysNeeded[Dungeon.depth] == -1){
-                setupKeysForDepth();
-            }
-            goldenKeysNeeded[Dungeon.depth] -= 1;
-            processExcessKeys();
-        }
-
-        public void processCrystalLockOpened(){
-            if (crystalKeysNeeded[Dungeon.depth] == -1){
-                setupKeysForDepth();
-            }
-            crystalKeysNeeded[Dungeon.depth] -= 1;
-            processExcessKeys();
-        }
-
-        public void processExcessKeys(){
-            int keysNeeded = ironKeysNeeded[Dungeon.depth];
-            boolean removed = false;
-            if (keysNeeded >= 0) {
-                while (Notes.keyCount(new IronKey(Dungeon.depth)) > keysNeeded) {
-                    Notes.remove(new IronKey(Dungeon.depth));
-                    removed = true;
-                }
-            }
-            keysNeeded = goldenKeysNeeded[Dungeon.depth];
-            if (keysNeeded >= 0) {
-                while (Notes.keyCount(new GoldenKey(Dungeon.depth)) > keysNeeded) {
-                    Notes.remove(new GoldenKey(Dungeon.depth));
-                    removed = true;
-                }
-            }
-            keysNeeded = crystalKeysNeeded[Dungeon.depth];
-            if (keysNeeded >= 0) {
-                while (Notes.keyCount(new CrystalKey(Dungeon.depth)) > keysNeeded) {
-                    Notes.remove(new CrystalKey(Dungeon.depth));
-                    removed = true;
-                }
-            }
-            if (removed){
-                GameScene.updateKeyDisplay();
-                GLog.i(Messages.get(WornKey.class, "discard"));
-            }
-        }
-
-        public static String IRON_NEEDED = "iron_needed";
-        public static String GOLDEN_NEEDED = "golden_needed";
-        public static String CRYSTAL_NEEDED = "crystal_needed";
-
-        @Override
-        public void storeInBundle(Bundle bundle) {
-            super.storeInBundle(bundle);
-            bundle.put(IRON_NEEDED, ironKeysNeeded);
-            bundle.put(GOLDEN_NEEDED, goldenKeysNeeded);
-            bundle.put(CRYSTAL_NEEDED, crystalKeysNeeded);
-        }
-
-        @Override
-        public void restoreFromBundle(Bundle bundle) {
-            super.restoreFromBundle(bundle);
-            ironKeysNeeded = bundle.getIntArray(IRON_NEEDED);
-            goldenKeysNeeded = bundle.getIntArray(GOLDEN_NEEDED);
-            crystalKeysNeeded = bundle.getIntArray(CRYSTAL_NEEDED);
         }
 
     }
