@@ -40,17 +40,17 @@ public class Carpet extends CustomTilemap {
 
 	protected SparseArray<Integer> tileOverrides = new SparseArray<>();
 
-	public static final int SKIP = -1;
+	public static final int SKIP = -37;
 	//first 80 tiles are regular carpet and stiching, so we start customs at 80
-	public static final int CITY_STATUE = 80;
-	public static final int CITY_PEDESTAL = 81;
-	public static final int CITY_ENTRANCE = 82;
-	public static final int CITY_STATUE_TR = 83;
-	public static final int CITY_STATUE_BR = 84;
-	public static final int CITY_STATUE_TL = 85;
-	public static final int CITY_STATUE_BL = 86;
-	public static final int CITY_PEDESTAL_TR = 87;
-	public static final int CITY_PEDESTAL_TL = 88;
+	public static final int STATUE = 80;
+	public static final int PEDESTAL = 81;
+	public static final int ENTRANCE = 82;
+	public static final int STATUE_TR = 83;
+	public static final int STATUE_BR = 84;
+	public static final int STATUE_TL = 85;
+	public static final int STATUE_BL = 86;
+	public static final int PEDESTAL_TR = 87;
+	public static final int PEDESTAL_TL = 88;
 
 	//specify a tile (in carpet coordinates) to override. 0,0 is top-left
 	public void overrideTile(int x, int y, int override){
@@ -75,14 +75,14 @@ public class Carpet extends CustomTilemap {
 	public Tilemap create() {
 		Tilemap v = super.create();
 		int[] data = new int[tileW*tileH];
-		int regionOfs = 16 * (int)((Dungeon.depth-1)/5);
+		int regionOfs = (Dungeon.depth-1)/5;
 		int i = 0;
 		for (int y = 0; y < tileH; y++){
 			for (int x = 0; x < tileW; x++){
 				if (tileOverrides.containsKey(i)){
-					data[i] = tileOverrides.get(i);
+					data[i] = tileOverrides.get(i) + regionOfs * 9;
 				} else {
-					data[i] = regionOfs;
+					data[i] = 16 * regionOfs;
 					if (y == 0) data[i] += 1;
 					if (x == tileW - 1) data[i] += 2;
 					if (y == tileH - 1) data[i] += 4;

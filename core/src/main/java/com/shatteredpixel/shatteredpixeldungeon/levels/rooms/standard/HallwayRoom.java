@@ -108,16 +108,16 @@ public class HallwayRoom extends StandardRoom {
 		carpet.setRect(c.left, c.top, 3, 3);
 		if (isEntrance()){
 			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.ENTRANCE_SP);
-			carpet.overrideTile(1, 1, Carpet.CITY_ENTRANCE);
+			carpet.overrideTile(1, 1, Carpet.ENTRANCE);
 		} else if (isExit()){
 			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.EXIT);
 			carpet.overrideTile(1, 1, Carpet.SKIP);
 		} else if (Random.Int(2) == 0) {
 			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.STATUE_SP);
-			carpet.overrideTile(1, 1, Carpet.CITY_STATUE);
+			carpet.overrideTile(1, 1, Carpet.STATUE);
 		} else {
 			Painter.fill(level, c.left + 1, c.top + 1, 1, 1, Terrain.REGION_DECO_ALT);
-			carpet.overrideTile(1, 1, Carpet.CITY_PEDESTAL);
+			carpet.overrideTile(1, 1, Carpet.PEDESTAL);
 		}
 		level.customTiles.add(carpet);
 

@@ -64,7 +64,7 @@ public class LibraryRingEntranceRoom extends LibraryRingRoom {
 
 		Carpet carpet = new Carpet();
 		carpet.setRect(left+5, top+5, width()-10, height()-10);
-		carpet.overrideTile(level, p.x, p.y, Carpet.CITY_ENTRANCE);
+		carpet.overrideTile(level, p.x, p.y, Carpet.ENTRANCE);
 		level.customTiles.add(carpet);
 
 		int dirX = 0, dirY = 0;

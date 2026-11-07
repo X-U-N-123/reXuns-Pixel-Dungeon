@@ -392,8 +392,8 @@ public abstract class Mob extends Char {
 	}
 
 	private int swarmAlertColor(){
+		if (!Dungeon.isChallenged(Challenges.SWARM_INTELLIGENCE)) return -1;
 		int color = 0xFFFFFF;
-		if (!Dungeon.isChallenged(Challenges.SWARM_INTELLIGENCE)) return color;
 
 		if (swarmAlertRange() > 12) color = 0xFF44FF;
 		else switch (swarmAlertRange()){

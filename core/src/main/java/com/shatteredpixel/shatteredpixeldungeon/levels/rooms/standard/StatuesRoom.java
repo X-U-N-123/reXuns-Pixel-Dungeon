@@ -76,10 +76,10 @@ public class StatuesRoom extends StandardRoom {
 
 				Carpet carpet = new Carpet();
 				carpet.setRect(left, top, w, h);
-				carpet.overrideTile(0, 0, Carpet.CITY_STATUE_TL);
-				carpet.overrideTile(carpet.tileW-1, 0, Carpet.CITY_STATUE_TR);
-				carpet.overrideTile(0, carpet.tileH-1, Carpet.CITY_STATUE_BL);
-				carpet.overrideTile(carpet.tileW-1, carpet.tileH-1, Carpet.CITY_STATUE_BR);
+				carpet.overrideTile(0, 0, Carpet.STATUE_TL);
+				carpet.overrideTile(carpet.tileW-1, 0, Carpet.STATUE_TR);
+				carpet.overrideTile(0, carpet.tileH-1, Carpet.STATUE_BL);
+				carpet.overrideTile(carpet.tileW-1, carpet.tileH-1, Carpet.STATUE_BR);
 				level.customTiles.add(carpet);
 
 				//place a flaming pedestal or entrance/exit in the center
@@ -94,13 +94,13 @@ public class StatuesRoom extends StandardRoom {
 					}
 					if (isEntrance() && rows == 1 && cols == 1){
 						Painter.set(level, cx, cy, Terrain.ENTRANCE);
-						carpet.overrideTile(level, cx, cy, Carpet.CITY_ENTRANCE);
+						carpet.overrideTile(level, cx, cy, Carpet.ENTRANCE);
 					} else if (isExit() && rows == 1 && cols == 1){
 						Painter.set(level, cx, cy, Terrain.EXIT);
 						carpet.overrideTile(level, cx, cy, Carpet.SKIP);
 					} else {
 						Painter.set(level, cx, cy, Terrain.REGION_DECO);
-						carpet.overrideTile(level, cx, cy, Carpet.CITY_PEDESTAL);
+						carpet.overrideTile(level, cx, cy, Carpet.PEDESTAL);
 					}
 				}
 			}

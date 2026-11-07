@@ -75,7 +75,7 @@ public class StatuesEntranceRoom extends StatuesRoom {
 			}
 
 			carpet.setRect(carpetRect.left, carpetRect.top, carpetRect.width()+1, carpetRect.height()+1);
-			carpet.overrideTile(entrance, level, Carpet.CITY_ENTRANCE);
+			carpet.overrideTile(entrance, level, Carpet.ENTRANCE);
 			level.customTiles.add(0, carpet); //so other carpets are on top of it
 		} else {
 			//already have an entrance placed in this case
