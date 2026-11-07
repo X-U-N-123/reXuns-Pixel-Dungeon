@@ -271,7 +271,7 @@ public class Imp extends NPC {
 				if (node.contains( OLD_QUEST )){
 					oldQuest = node.getBoolean( OLD_QUEST );
 				} else {
-					oldQuest = false;
+					oldQuest = true;
 				}
 				if (oldQuest){
 					alternative	= node.getBoolean( ALTERNATIVE );

@@ -684,7 +684,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 					emo.killAndErase();
 				}
 				emo = new EmoIcon.Alert(this);
-				emo.hardlight(color);
+				if (color >= 0) emo.hardlight(color);
 				emo.visible = visible;
 			}
 		}

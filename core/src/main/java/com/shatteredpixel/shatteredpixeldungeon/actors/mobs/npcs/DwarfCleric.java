@@ -113,7 +113,7 @@ public class DwarfCleric extends Mob {
 
 	@Override
 	public float speed() {
-		return super.speed() * ((state == WANDERING && distance(Dungeon.hero) >= 4) ? 1.5f : 1);
+		return super.speed() * ((state == WANDERING && distance(Dungeon.hero) >= 4) ? 1.2f : 1);
 	}
 
 	@Override
@@ -333,7 +333,7 @@ public class DwarfCleric extends Mob {
 		private static final String PROCESS = "process";
 		private static final String FINAL_HP = "final_hp";
 
-		private static final String NODE        = "demon";
+		private static final String NODE        = "cleric";
 
 		public static void storeInBundle(Bundle bundle){
 
@@ -344,8 +344,8 @@ public class DwarfCleric extends Mob {
 			if (spawned) {
 				node.put(PROCESS, process);
 				node.put(FINAL_HP, finalHP);
+				node.put(REWARD_TYPE, rewardType);
 			}
-			node.put(REWARD_TYPE, rewardType);
 
 			bundle.put( NODE, node );
 		}
@@ -357,8 +357,8 @@ public class DwarfCleric extends Mob {
 			if (!node.isNull() && (spawned = node.getBoolean( SPAWNED ))) {
 				process = node.getInt(PROCESS);
 				finalHP = node.getInt(FINAL_HP);
-			}
-			rewardType = node.getInt(REWARD_TYPE);
+				rewardType = node.getInt(REWARD_TYPE);
+			} else rewardType = -1;
 		}
 
 		public static ArrayList<Room> spawn(ArrayList<Room> rooms ) {

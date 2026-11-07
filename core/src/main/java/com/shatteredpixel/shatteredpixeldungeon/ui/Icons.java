@@ -400,7 +400,9 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 7, 88, 9, 8 ) );
 				break;
 			case ALERT:
-				icon.frame( icon.texture.uvRectBySize( 16, 80, 8, 8 ) );
+				if (Dungeon.isChallenged(Challenges.SWARM_INTELLIGENCE))
+					 icon.frame( icon.texture.uvRectBySize( 24, 88, 8, 8 ) );
+				else icon.frame( icon.texture.uvRectBySize( 16, 80, 8, 8 ) );
 				break;
 			case LOST:
 				icon.frame( icon.texture.uvRectBySize( 24, 80, 8, 8 ) );
