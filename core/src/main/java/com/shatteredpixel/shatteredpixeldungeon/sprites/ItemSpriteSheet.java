@@ -1015,12 +1015,12 @@ public class ItemSpriteSheet {
 		assignItemRect(PASTY,           16, 11);
 		assignItemRect(MEAT_PIE,        16, 12);
 		assignItemRect(BLANDFRUIT,      9,  12);
-		assignItemRect(BLAND_CHUNKS,    14,  6);
+		assignItemRect(BLAND_CHUNKS,    14, 6);
 		assignItemRect(BERRY,           9,  11);
 		assignItemRect(PHANTOM_MEAT,    15, 11);
 		assignItemRect(SUPPLY_RATION,   16, 12);
 		assignItemRect(TRIBUTE,         16, 12);
-		assignItemRect(BANQUET,         16, 12);
+		assignItemRect(BANQUET,         7,  16);
 	}
 
 	private static final int HOLIDAY_FOOD   = xy(17, 18);  //16 slots
