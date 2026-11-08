@@ -102,6 +102,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Ch
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.engineer.ForceField;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.engineer.SummoningBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.explorer.Sandstorm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.pillager.CoinBombard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.pillager.Landmark;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.DeathMark;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.Endure;
@@ -1326,6 +1327,7 @@ public abstract class Char extends Actor {
 		NO_ARMOR_PHYSICAL_SOURCES.add(SummoningBeacon.class);
 		NO_ARMOR_PHYSICAL_SOURCES.add(Landmark.LandMark.class);
 		NO_ARMOR_PHYSICAL_SOURCES.add(ThrowerSprite.Bone.class);
+		NO_ARMOR_PHYSICAL_SOURCES.add(CoinBombard.class);
 	}
 	
 	public void destroy() {

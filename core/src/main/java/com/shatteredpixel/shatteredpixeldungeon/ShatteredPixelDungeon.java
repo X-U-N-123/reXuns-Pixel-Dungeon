@@ -34,11 +34,15 @@ public class ShatteredPixelDungeon extends Game {
 	//rankings from v1.2.3 and older use a different score formula, so this reference is kept
 	public static final int v1_2_3 = 628;
 
-	//savegames from versions older than v1.0.0 are no longer supported, and data from them is ignored
+	//savegames from versions older than v3.0.0 are no longer supported, and data from them is ignored
     public static final int xun3_0_0 = 881;
 	
 	public ShatteredPixelDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
+
+		com.watabou.utils.Bundle.addAlias(
+				com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.pillager.CoinBombard.class,
+				"com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.pillager.Illusion.class" );
 
 		com.watabou.utils.Bundle.addAlias(
 				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.StoneSpear.class,

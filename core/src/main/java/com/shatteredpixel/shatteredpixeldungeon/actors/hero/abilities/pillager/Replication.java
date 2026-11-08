@@ -83,7 +83,7 @@ public class Replication extends ArmorAbility {
 				if (item == null || Statistics.itemTypesCopied.contains(item.getClass())) return;
 
 				if (item instanceof ClassArmor){
-					ScrollOfMirrorImage.spawnImages(hero, hero.pointsInTalent(Talent.CLONING));
+					ScrollOfMirrorImage.spawnImages(hero, 1 + hero.pointsInTalent(Talent.CLONING));
 				} else {
 					Item newOne = Reflection.newInstance(item.getClass());
 
