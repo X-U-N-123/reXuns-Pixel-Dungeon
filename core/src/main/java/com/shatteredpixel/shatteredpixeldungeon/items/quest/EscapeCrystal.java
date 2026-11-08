@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -261,6 +262,8 @@ public class EscapeCrystal extends Item {
 	}
 
 	private void leaveVault( Item preserve, int score ){
+		Catalog.countUse(EscapeCrystal.class);
+
 		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
 		Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen

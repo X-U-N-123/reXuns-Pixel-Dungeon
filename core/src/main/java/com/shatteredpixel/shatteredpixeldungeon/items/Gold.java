@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
@@ -53,7 +54,7 @@ public class Gold extends Item {
 	
 	public Gold( int value ) {
 		this.quantity = value;
-		if (quantity <= 1) image = ItemSpriteSheet.SINGLE_GOLD;
+		if (quantity <= 1 && ShatteredPixelDungeon.scene() instanceof GameScene) image = ItemSpriteSheet.SINGLE_GOLD;
 	}
 	
 	@Override

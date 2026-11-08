@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MultiTool;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -126,10 +127,12 @@ public class MetalPart extends Item {
 				if (curUser.pointsInTalent(Talent.ADDED_POWDER) >= 3) item.upgrade();
 				if (!item.collect()) Dungeon.level.drop(item, curUser.pos).sprite.drop();
 
+				Catalog.countUses(getClass(), 3);
 				updateQuickslot();
 				curUser.sprite.operate(curUser.pos);
 				Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
 				curUser.spendAndNext(1);
+
 			} else if (item instanceof Bomb) {
 				if (item.level() < 1
 						|| (item.level() < 3 && curUser.pointsInTalent(Talent.ADDED_POWDER) >= 2)){
@@ -145,7 +148,10 @@ public class MetalPart extends Item {
 					curUser.sprite.operate(curUser.pos);
 					updateQuickslot();
 					Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
+					Catalog.countUse(getClass());
+
 				} else GLog.w(Messages.get(this, "max_lvl"));
+
 			} else GameScene.show(new WndModify(item, MetalPart.this));
 		}
 	};
@@ -238,6 +244,7 @@ public class MetalPart extends Item {
 							hide();
 							((KindOfWeapon) item).modify(mod);
 							part.quantity(part.quantity() - mod.partCost());
+							Catalog.countUses(getClass(), mod.partCost());
 							if (part.quantity() <= 0)
 								part.detachAll(curUser.belongings.backpack);
 							Item.updateQuickslot();
@@ -271,6 +278,7 @@ public class MetalPart extends Item {
 								tool.modify(mod);
 
 							part.quantity(part.quantity() - mod.partCost());
+							Catalog.countUses(getClass(), mod.partCost());
 							if (part.quantity() <= 0)
 								part.detachAll(curUser.belongings.backpack);
 							Item.updateQuickslot();
@@ -325,6 +333,7 @@ public class MetalPart extends Item {
 											if (index == 0 && elapsed > 0.2f) {
 												((Wand) item).modify(mod);
 												part.quantity(part.quantity() - mod.partCost());
+												Catalog.countUses(getClass(), mod.partCost());
 												if (part.quantity() <= 0)
 													part.detachAll(curUser.belongings.backpack);
 												Item.updateQuickslot();
@@ -338,6 +347,7 @@ public class MetalPart extends Item {
 									tool.modify(mod);
 
 								part.quantity(part.quantity() - mod.partCost());
+								Catalog.countUses(getClass(), mod.partCost());
 								if (part.quantity() <= 0)
 									part.detachAll(curUser.belongings.backpack);
 								Item.updateQuickslot();
@@ -370,6 +380,8 @@ public class MetalPart extends Item {
 					|| (Char.hasProp(ch, Char.Property.INORGANIC) && Dungeon.hero.pointsInTalent(Talent.REMOTE_DESTRUCTION) >= 2)){
 				Sample.INSTANCE.play(Assets.Sounds.HIT);
 				Buff.affect(ch, Cripple.class, 7);
+				
+				Catalog.countUse(getClass());
 				consume = true;
 			}
 		if (!consume) super.onThrow(cell);

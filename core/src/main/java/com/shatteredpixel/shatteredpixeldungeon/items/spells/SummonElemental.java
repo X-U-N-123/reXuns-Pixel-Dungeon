@@ -245,6 +245,11 @@ public class SummonElemental extends Spell {
 			outQuantity = OUT_QUANTITY;
 		}
 
+		@Override
+		public Item brew(ArrayList<Item> ingredients) {
+			Catalog.countUse(Embers.class);
+			return super.brew(ingredients);
+		}
 	}
 
 	@Override

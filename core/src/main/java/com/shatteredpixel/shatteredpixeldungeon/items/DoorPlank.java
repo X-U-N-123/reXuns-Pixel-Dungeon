@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -56,7 +57,8 @@ public class DoorPlank extends Item {
     }
 
     @Override
-    protected void onThrow( int cell ) {int c = Dungeon.level.map[cell];
+    protected void onThrow( int cell ) {
+        int c = Dungeon.level.map[cell];
         boolean built = false;
         if ( c == Terrain.EMPTY || c == Terrain.EMPTY_DECO
             || c == Terrain.EMBERS || c == Terrain.WATER
@@ -77,6 +79,7 @@ public class DoorPlank extends Item {
                 }
             }
         }
-        if (!built) super.onThrow(cell);
+        if (built) Catalog.countUse(getClass());
+        else super.onThrow(cell);
     }
 }

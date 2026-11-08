@@ -80,6 +80,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Swiftness;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Thorns;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Vengeance;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfArcana;
@@ -182,7 +183,6 @@ public class Armor extends EquipableItem {
 	public boolean masteryPotionBonus = false;
 	public Modification modify = null;
 	public int modDurability = 0;
-	public ConductiveLoot loot = null;
 
 	protected BrokenSeal seal;
 	
@@ -397,12 +397,7 @@ public class Armor extends EquipableItem {
 	public void activate(Char ch) {
 		if (seal != null) Buff.affect(ch, BrokenSeal.WarriorShield.class).setArmor(this);
 
-		if (loot != null){
-			if (loot.target != null) loot.detach();
-			loot = null;
-		}
-		loot = new ConductiveLoot();
-		loot.attachTo(ch);
+		if (modify == Modification.CONDUCTIVE) Buff.affect(ch, LootTracker.class);
 	}
 
 	public void affixSeal(BrokenSeal seal){
@@ -464,10 +459,7 @@ public class Armor extends EquipableItem {
 			BrokenSeal.WarriorShield sealBuff = hero.buff(BrokenSeal.WarriorShield.class);
 			if (sealBuff != null) sealBuff.setArmor(null);
 
-			if (loot != null) {
-				if (loot.target != null) loot.detach();
-				loot = null;
-			}
+			Buff.detach(hero, LootTracker.class);
 
 			return true;
 
@@ -1194,7 +1186,7 @@ public class Armor extends EquipableItem {
 		}
 	}
 
-	public class ConductiveLoot extends Buff {
+	public static class LootTracker extends Buff {
 
 		{
 			revivePersists = true;
@@ -1215,11 +1207,21 @@ public class Armor extends EquipableItem {
 
 		@Override
 		public boolean act() {
-			if (Armor.this.isEquipped(Dungeon.hero)
-					&& Armor.this.modify == Modification.CONDUCTIVE && Armor.this.glyph != null)
-				Armor.this.decreaseModDurability();
+			if (target instanceof Hero){
+				if (((Hero) target).belongings.armor() != null
+						&& ((Hero) target).belongings.armor().modify == Modification.CONDUCTIVE)
+					((Hero) target).belongings.armor().decreaseModDurability();
+				else detach();
 
-			spendConstant(1);
+			} else if (target instanceof DriedRose.GhostHero){
+				if (((DriedRose.GhostHero) target).armor() != null
+						&& ((DriedRose.GhostHero) target).armor().modify == Modification.CONDUCTIVE)
+					((DriedRose.GhostHero) target).armor().decreaseModDurability();
+				else detach();
+
+			} else detach();
+
+			spend(TICK);
 			return true;
 		}
 
