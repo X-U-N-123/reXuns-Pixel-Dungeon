@@ -66,7 +66,7 @@ public class Sickle extends MeleeWeapon {
 
 	@Override
 	public String abilityInfo() {
-		int bleedAmt = levelKnown ? Math.round(10f + 3f*buffedLvl()) : 10;
+		int bleedAmt = levelKnown ? Math.round(10f + 2f*buffedLvl()) : 10;
 		if (levelKnown){
 			return Messages.get(this, "ability_desc", augment.damageFactor(bleedAmt));
 		} else {
@@ -103,7 +103,7 @@ public class Sickle extends MeleeWeapon {
 			wep.beforeAbilityUsed(hero, enemy);
 			AttackIndicator.target(enemy);
 
-			int bleedBoost = wep.augment.damageFactor(Math.round(3 + 2.5f * wep.tier + (1 + 0.5f * wep.tier)*wep.buffedLvl()));
+			int bleedBoost = wep.augment.damageFactor(Math.round(4 + 3 * wep.tier + (1 + 0.5f * wep.tier)*wep.buffedLvl()));
 			Buff.affect(hero, HarvestBleedTracker.class, 0);
 			if (hero.attack(enemy, 0, bleedBoost, Char.INFINITE_ACCURACY))
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);

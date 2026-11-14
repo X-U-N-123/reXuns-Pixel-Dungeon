@@ -33,8 +33,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.engineer.ForceField;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
 import com.shatteredpixel.shatteredpixeldungeon.items.MetalPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
@@ -204,7 +204,7 @@ public class MultiTool extends MeleeWeapon {
             armorModDura += Math.round(duraToInc);
 
             Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
-            Transmuting.show(curUser, this, this);
+            Enchanting.show(curUser, this);
             curUser.sprite.operate(curUser.pos);
 
             if (Dungeon.hero.pointsInTalent(Talent.ACTIVE_REPAIR) >= 3 && activeRepair){
@@ -246,7 +246,7 @@ public class MultiTool extends MeleeWeapon {
             wandModDura += Math.round(duraToInc);
 
             Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
-            Transmuting.show(curUser, this, this);
+            Enchanting.show(curUser, this);
             curUser.sprite.operate(curUser.pos);
 
             if (Dungeon.hero.pointsInTalent(Talent.ACTIVE_REPAIR) >= 3 && activeRepair){

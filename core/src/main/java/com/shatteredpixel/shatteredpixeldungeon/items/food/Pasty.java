@@ -31,12 +31,15 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.RainbowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
@@ -114,6 +117,9 @@ public class Pasty extends Food {
 			case NEW_YEARS:
 				Sample.INSTANCE.play( Assets.Sounds.DRINK );
 				return;
+			case APRIL_FOOLS:
+				Sample.INSTANCE.play( Assets.Sounds.MIMIC );
+				return;
 		}
 		super.eatSFX();
 	}
@@ -148,13 +154,14 @@ public class Pasty extends Food {
 				new Flare( 6, 32 ).color(0xFF4CD2, true).show( curUser.sprite, 2f );
 				break;
 			case APRIL_FOOLS:
-				Sample.INSTANCE.play(Assets.Sounds.MIMIC);
+				CellEmitter.get( Dungeon.hero.pos ).burst( Speck.factory( Speck.WOOL ), 6 );
+				Buff.affect(hero, HeroDisguise.class, 100);
 			case EASTER:
 				ArtifactRecharge.chargeArtifacts(hero, 2f);
 				ScrollOfRecharging.charge( hero );
 				break;
 			case DRAGON_BOAT:
-				// bless hero for 40 turns
+				// bless hero for 10 turns
 				Buff.affect(hero, Bless.class, 10f);
 				new Flare( 6, 32 ).color(0xFFFF00, true).show( hero.sprite, 2f );
 				if (Random.Float() < 0.5f){

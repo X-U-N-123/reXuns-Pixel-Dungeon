@@ -269,7 +269,7 @@ public class Goo extends Mob {
 		super.damage(dmg, src);
 		if ((HP*2 <= HT) && !bleeding){
 			BossHealthBar.bleed(true);
-			SpellSprite.show(this, 3);
+			SpellSprite.show(this, SpellSprite.BERSERK);
 			((GooSprite)sprite).spray(true);
 			yell(Messages.get(this, "gluuurp"));
 		}

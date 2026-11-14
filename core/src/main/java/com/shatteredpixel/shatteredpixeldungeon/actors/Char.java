@@ -129,6 +129,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
@@ -1122,7 +1123,7 @@ public abstract class Char extends Actor {
 		}
 
 		if (!(src instanceof Hunger)) {
-			if (this instanceof Hero && hero.subClass == HeroSubClass.GUARD && shielding() > 0){
+			if (this instanceof Hero && ((Hero)this).subClass == HeroSubClass.GUARD && shielding() > 0){
 				dmg = Math.round(0.8f * dmg);
 			}
 
@@ -1133,28 +1134,30 @@ public abstract class Char extends Actor {
 
 			BrokenSeal.WarriorShield shield = buff(BrokenSeal.WarriorShield.class);
 			if (this instanceof Hero && ((Hero)this).hasTalent(Talent.FIGHTING_BACK)){
-				if (shield != null && hero.heroClass == HeroClass.WARRIOR){
+				if (shield != null && ((Hero)this).heroClass == HeroClass.WARRIOR){
 					if (dmg >= shield.maxShield()
 					&& shield.getCooldown() <= 0){
 						shield.activate();
 						shield.absorbDamage(shield.maxShield());
 
-						if (((Hero)this).pointsInTalent(Talent.FIGHTING_BACK) > 1) {
+						if (((Hero)this).pointsInTalent(Talent.FIGHTING_BACK) >= 2) {
 							int CDdecrease = Math.min((dmg-shield.maxShield())*200 / (hero.lvl * 3), shield.cooldownStart());
 							shield.reduceCooldown(0f, CDdecrease);
 						}
-						sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(dmg), FloatingText.SHIELDING);
 						dmg = 0;
+
+						SpellSprite.show(this, SpellSprite.SHIELD);
 					}
-				} else if (hero.heroClass != HeroClass.WARRIOR){
+				} else if (((Hero)this).heroClass != HeroClass.WARRIOR){
 					if (dmg >= HT/5f
 					&& (buff(FightingbackCooldown.class) == null)){
 						float percent = 1f - (dmg-HT/5f) / (hero.lvl*1.5f);
 						if (percent < 0f) percent = 0f;
 						if (((Hero)this).pointsInTalent(Talent.FIGHTING_BACK) < 2) percent = 1f;
 						Buff.affect(this, FightingbackCooldown.class, 100f * percent);
-						sprite.showStatusWithIcon(CharSprite.POSITIVE, String.valueOf(dmg), FloatingText.SHIELDING);
 						dmg = 0;
+
+						SpellSprite.show(this, SpellSprite.SHIELD);
 					}
 				}
 			}

@@ -63,23 +63,25 @@ public class Banquet extends Food {
 	}
 
 	@Override
+	protected void eatSFX(){
+		Sample.INSTANCE.play( Assets.Sounds.DRINK );
+	}
+
+	private static final int GOLD_TO_GIVE = 20;
+
+	@Override
 	protected void satisfy(Hero hero) {
 		super.satisfy(hero);
 
-		Dungeon.gold += 15;
-		Statistics.goldCollected += 15;
+		Dungeon.gold += GOLD_TO_GIVE;
+		Statistics.goldCollected += GOLD_TO_GIVE;
 		Sample.INSTANCE.playDelayed(Assets.Sounds.GOLD, 0.2f);
-		hero.sprite.showStatusWithIcon( CharSprite.NEUTRAL, "15", FloatingText.GOLD );
+		hero.sprite.showStatusWithIcon( CharSprite.NEUTRAL, Integer.toString(GOLD_TO_GIVE), FloatingText.GOLD );
 
 		Dungeon.level.mapped[Dungeon.level.exit()] = true;
 		Buff.affect(hero, Awareness.class, eatingTime());
 		Buff.affect(hero, MindVision.class, eatingTime());
 
 		GameScene.updateFog();
-	}
-
-	@Override
-	public int value() {
-		return 10 * quantity;
 	}
 }
