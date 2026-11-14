@@ -279,7 +279,7 @@ public enum Talent {
     //Wraith T1
     ANCESTRAL_TRIBUTE(336), BLOOD_INTUITION(337), TESTED_ANTIMAGIC(338), BURIAL_CEREMONY(339), SAFE_PRICK(340),
     //Wraith T2
-    TEARING_MEAL(341), INSCRIBED_REGENERATION(342), BLURING_BODY(343), PSIONIC_BLAST(344), SCAPEGOAT(345), THROWN_EVIL(346),
+    TEARING_MEAL(341), INSCRIBED_REGENERATION(342), BLURING_BODY(343), PSIONIC_BLAST(344), SCAPEGOAT(345), INFERNO(346),
     //Wraith T3
     VICIOUS_BETRAYAL(347, 3), CURSED_POWER(348, 3), WICKED_GROWTH(349, 3),
     //Incubus T3
@@ -390,12 +390,12 @@ public enum Talent {
 	}
 
 	public static void waitForShield(Hero hero){
-		//barrier to a max of 3/5
+		//barrier to a max of 2/3
 		if (hero.hasTalent(SAFE_SURVEY)){
 			Barrier barrier = Buff.affect(hero, Barrier.class);
-			if (barrier.shielding() < 2*hero.pointsInTalent(SAFE_SURVEY)) {
+			if (barrier.shielding() < 1+hero.pointsInTalent(SAFE_SURVEY)) {
 				barrier.incShield(1);
-			} else if (barrier.shielding() == 2*hero.pointsInTalent(SAFE_SURVEY)){
+			} else if (barrier.shielding() == 1+hero.pointsInTalent(SAFE_SURVEY)){
 				barrier.incShield(0); //resets barrier decay
 			}
 		}
@@ -1589,12 +1589,6 @@ public enum Talent {
 
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
 
-		if (hero.hasTalent(PROVOKED_ANGER)
-			&& hero.buff(ProvokedAngerTracker.class) != null){
-			dmg += 1 + 2*hero.pointsInTalent(PROVOKED_ANGER);
-			hero.buff(ProvokedAngerTracker.class).detach();
-		}
-
 		if (hero.hasTalent(LINGERING_MAGIC)
 				&& hero.buff(LingeringMagicTracker.class) != null){
 			dmg += Random.IntRange(hero.pointsInTalent(LINGERING_MAGIC) , 2);
@@ -1709,13 +1703,6 @@ public enum Talent {
 
 		return dmg;
 	}
-
-	public static class ProvokedAngerTracker extends FlavourBuff{
-		{ type = Buff.buffType.POSITIVE; }
-		public int icon() { return BuffIndicator.WEAPON; }
-		public void tintIcon(Image icon) { icon.hardlight(1.43f, 1.43f, 1.43f); }
-		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
-	}
 	public static class LingeringMagicTracker extends FlavourBuff{
 		{ type = Buff.buffType.POSITIVE; }
 		public int icon() { return BuffIndicator.WEAPON; }
@@ -1825,7 +1812,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, PREPARING_MEAL, LIQUID_CLAIRVOYANCE, BARBED_WIRE, WINDING_PORCH, REKINDLED_EMBER, AGGRESSIVE_ROADBLOCK);
 				break;
             case WRAITH:
-                Collections.addAll(tierTalents, TEARING_MEAL, INSCRIBED_REGENERATION, BLURING_BODY, PSIONIC_BLAST, SCAPEGOAT, THROWN_EVIL);
+                Collections.addAll(tierTalents, TEARING_MEAL, INSCRIBED_REGENERATION, BLURING_BODY, PSIONIC_BLAST, SCAPEGOAT, INFERNO);
                 break;
 			case ENGINEER:
 				Collections.addAll(tierTalents, TOILSOME_MEAL, IONIC_LIQUID, STRONG_PULSE, RESONANT_SENSING, APART_ANYTHING, REMOTE_DESTRUCTION);
@@ -2051,21 +2038,12 @@ public enum Talent {
 
 	private static final HashMap<String, String> renamedTalents = new HashMap<>();
 	static{
+		//X_U_N v4.2.1
+		renamedTalents.put("THROWN_EVIL",				"INFERNO");
 		//X_U_N v2.1.0
 		renamedTalents.put("BLURRING_BODY",             "WICKED_GROWTH");
 		renamedTalents.put("EVIL_NERF",                 "BLURING_BODY");
 		renamedTalents.put("FLEET_BARRIER",             "SAFE_PRICK");
-		//X_U_N v2.0.1
-		renamedTalents.put("BLOODLETTING",              "BLURING_BODY");
-        //X_U_N v1.0.1
-        renamedTalents.put("FARSIGHT_MEAL",             "PREPARING_MEAL");
-        renamedTalents.put("FLUORESCENCE",              "SENSITIVE_PEDAL");
-		//X_U_N v1.0.0
-        renamedTalents.put("VARIED_ENVIRONMENT",        "DEMOLITION");
-		renamedTalents.put("HASHASHINS",                "EXTREMIST");
-		renamedTalents.put("HOLY_DRAPE",                "DRAPE_OF_REDEMPTION");
-		renamedTalents.put("HOLY_ANTIMAGIC",            "HOLY_TRAP");
-		renamedTalents.put("HOLY_IMAGE",                "HOLY_GHOST");
 	}
 
 	public static void restoreTalentsFromBundle( Bundle bundle, Hero hero ){

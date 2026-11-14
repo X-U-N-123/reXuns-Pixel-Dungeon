@@ -86,8 +86,6 @@ public class SmokeBombWep extends MissileWeapon {
 		}
 		GameScene.add( Blob.seed( cell, centerVolume, SmokeScreen.class ) );
 
-		thrownEvilProc(cell);
-
 		WandOfBlastWave.BlastWave.blast(cell);
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 	}

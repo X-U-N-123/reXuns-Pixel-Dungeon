@@ -45,14 +45,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSharpshooting;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.CursedWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Explosive;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Projecting;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
-import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -291,28 +289,11 @@ abstract public class MissileWeapon extends Weapon {
 			if (!curUser.shoot( enemy, this )) {
 				rangedMiss( cell );
 			} else {
-				
 				rangedHit( enemy, cell );
-
 			}
 		}
-        thrownEvilProc(cell);
 		Buff.detach(curUser, Bomb.BallisticaCalcTracker.class);
 	}
-
-    public static void thrownEvilProc(int cell){
-        if (Random.Float() < 0.1f * curUser.pointsInTalent(Talent.THROWN_EVIL) && curUser.buff(MagicImmune.class) == null){
-            Actor.add(new Actor() {
-                {actPriority = VFX_PRIO;}
-                @Override
-                protected boolean act() {
-                    Actor.remove(this);
-                    CursedWand.cursedZap(null, curUser, new Ballistica(curUser.pos, cell, Ballistica.MAGIC_BOLT), this::next);
-                    return false;
-                }
-            });
-        }
-    }
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {

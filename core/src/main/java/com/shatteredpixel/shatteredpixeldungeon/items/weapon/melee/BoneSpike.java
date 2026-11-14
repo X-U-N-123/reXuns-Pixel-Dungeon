@@ -104,7 +104,7 @@ public class BoneSpike extends MeleeWeapon {
             }
 
             if (hero.hasTalent(Talent.SAFE_PRICK)) {
-                int shield = 2 * hero.pointsInTalent(Talent.SAFE_PRICK);
+                int shield = 1 + hero.pointsInTalent(Talent.SAFE_PRICK);
                 Buff.affect(hero, Barrier.class).setShield(shield);
                 hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING);
             }

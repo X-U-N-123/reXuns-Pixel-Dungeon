@@ -109,7 +109,6 @@ public class ForceCube extends MissileWeapon {
 				GLog.n(Messages.get(this, "ondeath"));
 			}
 		}
-        thrownEvilProc(cell);
 
 		//if we're applying sniper's mark, prioritize giving it to the primary target of the attack
 		if (curUser.subClass == HeroSubClass.SNIPER && primaryTarget != null && primaryTarget.isActive()){

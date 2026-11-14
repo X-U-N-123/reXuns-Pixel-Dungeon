@@ -1366,7 +1366,7 @@ public class Hero extends Char {
 					heap.pickUp();
 
 					if (hasTalent(Talent.ITEM_LEVERAGE) && !heap.autoExplored)
-						Buff.affect(this, PhysicalEmpower.class).set(Random.IntRange(pointsInTalent(Talent.ITEM_LEVERAGE), 2), 1);
+						Buff.affect(this, PhysicalEmpower.class).set(1 + pointsInTalent(Talent.ITEM_LEVERAGE), 1);
 
 					if (pointsInTalent(Talent.TAILWIND_PICK) >= 2 && buff(TailwindCooldown.class) == null) {
 						Buff.affect(this, Swiftthistle.TimeBubble.class).reset(0);
@@ -2017,7 +2017,7 @@ public class Hero extends Char {
         }
 
 		if (hasTalent(Talent.SAFE_PRICK) && damage >= 4 && heroClass != HeroClass.WRAITH && buff(SafePrickCooldown.class) == null){
-			int shield = 2 * pointsInTalent(Talent.SAFE_PRICK);
+			int shield = 1 + pointsInTalent(Talent.SAFE_PRICK);
 			Buff.affect(this, Barrier.class).setShield(shield);
 			sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING);
 			Buff.affect(this, SafePrickCooldown.class, 50);

@@ -94,7 +94,6 @@ public class Heap implements Bundlable {
 				Dungeon.LimitedDrops.ANCESTRAL.count ++;
 			}
 			break;
-		case REMAINS:
 		case SKELETON:
 			if (Dungeon.LimitedDrops.ANCESTRAL.count < 1 + Dungeon.hero.pointsInTalent(Talent.ANCESTRAL_TRIBUTE)
 					&& Dungeon.hero.hasTalent(Talent.ANCESTRAL_TRIBUTE)){

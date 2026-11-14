@@ -31,9 +31,12 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Inferno;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -57,8 +60,10 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
@@ -216,11 +221,22 @@ public class Item implements Bundlable {
 			if (!heap.isEmpty()) {
 				heap.sprite.drop( cell );
 			}
-			Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+			if (Dungeon.level.heroFOV[cell]) Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+		}
+		if (hero.hasTalent(Talent.INFERNO) && !(this instanceof MissileWeapon) && hero.buff(InfernoCooldown.class) == null){
+			GameScene.add(Blob.seed(cell, 10 * hero.pointsInTalent(Talent.INFERNO), Inferno.class));
+			Buff.prolong(hero, InfernoCooldown.class, 50);
+			if (Dungeon.level.heroFOV[cell]) Sample.INSTANCE.play(Assets.Sounds.GAS);
 		}
 		if (!heap.isEmpty()) {
 			heap.sprite.drop( cell );
 		}
+	}
+
+	public static class InfernoCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.6f, 0.0f, 0.0f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
 	}
 	
 	//takes two items and merges them (if possible)
