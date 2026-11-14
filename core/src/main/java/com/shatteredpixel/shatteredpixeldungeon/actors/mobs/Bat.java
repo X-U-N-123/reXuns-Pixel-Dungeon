@@ -23,9 +23,14 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Vampiric;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BatSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.utils.Random;
@@ -43,8 +48,7 @@ public class Bat extends Mob {
 		maxLvl = 16;
 		
 		flying = true;
-		
-		loot = PotionOfHealing.class;
+
 		lootChance = 0.1f; //by default, see lootChance()
 	}
 	
@@ -66,6 +70,20 @@ public class Bat extends Mob {
 	@Override
 	public void die(Object cause) {
 		flying = false;
+
+		if (Random.Float() < lootChance()){
+			KindOfWeapon wep = null;
+			if (cause instanceof Hero) wep = ((Hero) cause).belongings.attackingWeapon();
+			if (cause instanceof MirrorImage) wep = Dungeon.hero.belongings.weapon();
+			if (cause instanceof Statue) wep = ((Statue) cause).weapon();
+			if (cause instanceof DriedRose.GhostHero) wep = ((DriedRose.GhostHero) cause).weapon();
+			if (cause instanceof MissileTower) wep = ((MissileTower) cause).mis();
+
+			if (wep != null && ((Weapon) wep).enchantment == null) {
+				((Weapon) wep).enchant(new Vampiric());
+				Enchanting.show((Char) cause, wep);
+			}
+		}
 		super.die(cause);
 	}
 
@@ -84,13 +102,6 @@ public class Bat extends Mob {
 	
 	@Override
 	public float lootChance(){
-		return super.lootChance() * ((7f - Dungeon.LimitedDrops.BAT_HP.count) / 7f);
+		return super.lootChance() * ((4f - Dungeon.LimitedDrops.BAT_HP.count) / 4f);
 	}
-	
-	@Override
-	public Item createLoot(){
-		Dungeon.LimitedDrops.BAT_HP.count++;
-		return super.createLoot();
-	}
-	
 }

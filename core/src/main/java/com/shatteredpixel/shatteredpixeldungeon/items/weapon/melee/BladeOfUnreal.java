@@ -61,13 +61,13 @@ public class BladeOfUnreal extends MeleeWeapon {
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
 		if (attacker.sprite instanceof HeroSprite) ((HeroSprite) attacker.sprite).bash(3);
-		Buff.prolong(defender, BrokenArmor.class, DLY * 2);
+		Buff.prolong(defender, BrokenArmor.class, delayFactor(attacker));
 		return super.proc(attacker, defender, damage);
 	}
 
 	@Override
 	protected float baseDelay(Char owner) {
-		DLY = 1f/(3 + buffedLvl());
+		DLY = 1f/(3 + 0.8f * buffedLvl());
 		return super.baseDelay(owner);
 	}
 
@@ -78,11 +78,6 @@ public class BladeOfUnreal extends MeleeWeapon {
 
 	static int hits;
 	static boolean wasAlly;
-
-	@Override
-	protected int STRReq(int tier, int lvl) {
-		return super.STRReq(tier, lvl / 2);
-	}
 
 	@Override
 	protected void duelistAbility(Hero hero, Integer target) {
@@ -106,7 +101,7 @@ public class BladeOfUnreal extends MeleeWeapon {
 
 		beforeAbilityUsed(curUser, enemy);
 		AttackIndicator.target(enemy);
-		hits = Math.round(augment.delayFactor(3 + buffedLvl())) + 2;
+		hits = Math.round(augment.delayFactor(3 + 0.8f * buffedLvl())) + 2;
 
 		wasAlly = enemy.alignment == curUser.alignment;
 
@@ -145,7 +140,7 @@ public class BladeOfUnreal extends MeleeWeapon {
 
 	@Override
 	public String abilityInfo() {
-		int dmgBoost = levelKnown ? Math.round(augment.delayFactor(3 + buffedLvl())) + 2 : 5;
+		int dmgBoost = levelKnown ? Math.round(augment.delayFactor(3 + 0.8f * buffedLvl())) + 2 : 5;
 		if (levelKnown){
 			return Messages.get(this, "ability_desc", (int)augment.delayFactor(dmgBoost));
 		} else {
@@ -154,12 +149,12 @@ public class BladeOfUnreal extends MeleeWeapon {
 	}
 
 	public String upgradeAbilityStat(int level){
-		return Integer.toString(Math.round(augment.delayFactor(3 + buffedLvl())) + 2);
+		return Integer.toString(Math.round(augment.delayFactor(3 + 0.8f * buffedLvl())) + 2);
 	}
 
 	@Override
 	public String upgradeStat(int level) {
-		return Integer.toString(3 + level);
+		return Float.toString(3 + 0.8f * level);
 	}
 
 	@Override
@@ -183,6 +178,6 @@ public class BladeOfUnreal extends MeleeWeapon {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		DLY = 1f/(3 + buffedLvl());
+		DLY = 1f/(3 + 0.8f * buffedLvl());
 	}
 }

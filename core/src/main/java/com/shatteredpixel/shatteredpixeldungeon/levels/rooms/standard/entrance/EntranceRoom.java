@@ -183,7 +183,7 @@ public class EntranceRoom extends StandardRoom {
 
 	public static StandardRoom createEntrance(boolean chaos){
 		int depth = Dungeon.depth;
-		if (chaos){
+		if (chaos && depth > 2){
 			do {
 				depth = 1 + Random.Int(24);
 			} while (Dungeon.bossLevel(depth));
