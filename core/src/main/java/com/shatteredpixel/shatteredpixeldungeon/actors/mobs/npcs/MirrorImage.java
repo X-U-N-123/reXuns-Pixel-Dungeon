@@ -243,7 +243,7 @@ public class MirrorImage extends NPC {
 
 	@Override
 	public boolean isImmune(Class effect) {
-		if (hero.belongings.weapon() instanceof Futsunomitama && effect == Electricity.class) return true;
+		if (effect == Electricity.class && hero != null && hero.belongings.weapon() instanceof Futsunomitama) return true;
 
 		return super.isImmune(effect);
 	}

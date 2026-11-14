@@ -125,9 +125,9 @@ public abstract class ShieldBuff extends Buff {
 				if (buff.shielding() <= 0) continue;
 				damage = buff.absorbDamage(damage);
 				if (buff.shielding() <= 0){
-					if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROVOKED_ANGER)){
-						Buff.affect(target, Talent.ProvokedAngerTracker.class, 5f);
-					}
+					if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROVOKED_ANGER))
+						Buff.affect(target, PhysicalEmpower.class)
+							.set(1 + 2 * ((Hero) target).pointsInTalent(Talent.PROVOKED_ANGER), 1);
 				}
 				if (damage == 0) break;
 			}

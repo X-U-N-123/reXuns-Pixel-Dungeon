@@ -406,15 +406,15 @@ public class DwarfCleric extends Mob {
 			return Integer.toString(shielding());
 		}
 
-		private float partialShield = 0f;
+		private int partialShield = 0;
 
 		@Override
 		public boolean act() {
 			if (Regeneration.regenOn()){
-				partialShield += 1f / (shielding() + 1);
-				while (partialShield >= 1) {
+				partialShield ++;
+				if (partialShield >= Math.ceil((shielding()+1) * (shielding()+1) / 3f)) {
 					incShield();
-					partialShield--;
+					partialShield = 0;
 				}
 			}
 			spend(1);
@@ -432,7 +432,7 @@ public class DwarfCleric extends Mob {
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
-			partialShield = bundle.getFloat(PART_SHLD);
+			partialShield = bundle.getInt(PART_SHLD);
 		}
 
 		@Override

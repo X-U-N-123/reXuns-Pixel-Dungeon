@@ -49,7 +49,7 @@ public class Blueprint extends Scroll {
 		talentChance = 0;
 	}
 
-	private static final int CRAFT_COST = 15;
+	private static final int CRAFT_COST = 5;
 
 	@Override
 	public void doRead() {
@@ -94,5 +94,10 @@ public class Blueprint extends Scroll {
 	@Override
 	public boolean isKnown() {
 		return true;
+	}
+
+	@Override
+	public int energyVal() {
+		return 4 * quantity;
 	}
 }

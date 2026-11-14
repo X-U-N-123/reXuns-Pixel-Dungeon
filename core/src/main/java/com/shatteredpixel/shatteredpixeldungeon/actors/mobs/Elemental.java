@@ -37,10 +37,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.HeatBrew;
@@ -579,7 +581,14 @@ public abstract class Elemental extends Mob {
 			Ballistica aim = new Ballistica(pos, enemy.pos, Ballistica.STOP_TARGET);
 			//TODO shortcutting the fx seems fine for now but may cause problems with new cursed effects
 			//of course, not shortcutting it means actor ordering issues =S
-			CursedWand.randomValidEffect(null, this, aim, false).effect(null, this, aim, false);
+
+			Item toProc = null;
+			if (enemy instanceof Hero)
+				for (int tries = 0; tries < 10; tries++) {
+					toProc = ((Hero)enemy).belongings.randomUnequipped();
+					if (toProc != null && !toProc.unique && toProc.level() <= 0) break;
+				}
+			CursedWand.randomValidEffect(toProc, this, aim, false).effect(toProc, this, aim, false);
 		}
 
 		@Override

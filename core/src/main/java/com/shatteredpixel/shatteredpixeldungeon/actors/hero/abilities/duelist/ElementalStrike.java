@@ -121,7 +121,6 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 
 public class ElementalStrike extends ArmorAbility {
@@ -463,12 +462,7 @@ public class ElementalStrike extends ArmorAbility {
 		} else if (ench instanceof Elastic){
 
 			//sorts affected from furthest to closest
-			Collections.sort(affected, new Comparator<Char>() {
-				@Override
-				public int compare(Char a, Char b) {
-					return Dungeon.level.distance(hero.pos, a.pos) - Dungeon.level.distance(hero.pos, b.pos);
-				}
-			});
+			Collections.sort(affected, (a, b) -> Dungeon.level.distance(hero.pos, a.pos) - Dungeon.level.distance(hero.pos, b.pos));
 
 			for (Char ch : affected){
 				if (ch == primaryTarget && oldEnemyPos != primaryTarget.pos) continue;
@@ -653,19 +647,20 @@ public class ElementalStrike extends ArmorAbility {
 				if (Random.Float() < powerMulti/2f){
 					Ballistica aim = new Ballistica(hero.pos, ch.pos, Ballistica.STOP_TARGET);
 					ch.sprite.emitter().burst(RainbowParticle.BURST, 25);
-					CursedWand.randomValidEffect(null, hero, aim, positiveOnly).effect(null, hero, aim, positiveOnly);
+
+					Item toProc = hero.belongings.weapon();
+					for (int tries = 0; tries < 10; tries++) {
+						if (toProc != null && !toProc.unique && toProc.level() <= 0) break;
+						toProc = hero.belongings.randomUnequipped();
+					}
+					CursedWand.randomValidEffect(toProc, hero, aim, positiveOnly).effect(toProc, hero, aim, positiveOnly);
 				}
 			}
 
 		//*** Pressurized ***
 		} else if (ench instanceof Pressurized){
 			//sorts affected from furthest to closest
-			Collections.sort(affected, new Comparator<Char>() {
-				@Override
-				public int compare(Char a, Char b) {
-					return Dungeon.level.distance(hero.pos, a.pos) - Dungeon.level.distance(hero.pos, b.pos);
-				}
-			});
+			Collections.sort(affected, (a, b) -> Dungeon.level.distance(hero.pos, a.pos) - Dungeon.level.distance(hero.pos, b.pos));
 
 			for (Char ch : affected){
 				if (ch == primaryTarget && oldEnemyPos != primaryTarget.pos) continue;

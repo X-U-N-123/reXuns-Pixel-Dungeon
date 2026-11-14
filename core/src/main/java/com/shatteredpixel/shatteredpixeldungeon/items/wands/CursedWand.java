@@ -1139,7 +1139,7 @@ public class CursedWand {
 		public boolean valid(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			if (positiveOnly){
 				return true;
-			} else if (origin == null || user != Dungeon.hero || !Dungeon.hero.belongings.contains(origin)){
+			} else if (origin == null || !Dungeon.hero.belongings.contains(origin)){
 				return false;
 			} else {
 				return true;
@@ -1155,9 +1155,9 @@ public class CursedWand {
 			}
 
 			//skips this effect if there is no item to transmogrify
-			if (origin == null || user != Dungeon.hero || !Dungeon.hero.belongings.contains(origin)){
+			if (origin == null || !Dungeon.hero.belongings.contains(origin))
 				return false;
-			}
+
 			if (origin.isEquipped(Dungeon.hero) && origin instanceof EquipableItem){
 				origin.cursed = false;
 				((EquipableItem) origin).doUnequip(Dungeon.hero, false);
@@ -1191,10 +1191,16 @@ public class CursedWand {
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			if (user instanceof Hero){
+				Sample.INSTANCE.play(Assets.Sounds.PUFF);
+				CellEmitter.get( Dungeon.hero.pos ).burst( Speck.factory( Speck.WOOL ), 6 );
+
 				Buff.affect(user, HeroDisguise.class, HeroDisguise.DURATION);
 				GLog.w( Messages.get(CursedWand.class, "disguise") );
 				return true;
 			} else if (Actor.findChar(bolt.collisionPos) instanceof Hero){
+				Sample.INSTANCE.play(Assets.Sounds.PUFF);
+				CellEmitter.get( Dungeon.hero.pos ).burst( Speck.factory( Speck.WOOL ), 6 );
+
 				Buff.affect(Actor.findChar(bolt.collisionPos), HeroDisguise.class, HeroDisguise.DURATION);
 				GLog.w( Messages.get(CursedWand.class, "disguise") );
 				return true;
