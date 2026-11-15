@@ -243,7 +243,7 @@ public enum Talent {
 	//Cleric T2
 	ENLIGHTENING_MEAL(245), RECALL_INSCRIPTION(246), SUNRAY(247), DIVINE_SENSE(248), BLESS(249), ASCETICISM(250),
 	//Cleric T3
-	CLEANSE(251, 3), LIGHT_READING(252, 3), SHARED_CHARGE(253, 3),
+	CLEANSE(251, 3), LIGHT_READING(252, 3), FLASH(253, 3),
 	//Priest T3
 	HOLY_LANCE(254, 3), HALLOWED_GROUND(255, 3), MNEMONIC_PRAYER(256, 3), EXPLOSION(257, 3), ENHANCED_RADIANCE(258, 3),
 	//Paladin T3
@@ -251,7 +251,7 @@ public enum Talent {
 	//Preacher T3
 	PUNISHMENT(264, 3), DRAPE_OF_REDEMPTION(265, 3), HOLY_TRAP(266, 3), HOLY_GHOST(267, 3), ENHANCED_BOOKPAGE(268, 3),
 	//Ascended Form T4
-	DIVINE_INTERVENTION(269, 4), JUDGEMENT(270, 4), FLASH(271, 4), HOLY_REGENERATION(272, 4),
+	DIVINE_INTERVENTION(269, 4), JUDGEMENT(270, 4), SHARED_CHARGE(271, 4), HOLY_REGENERATION(272, 4),
 	//Trinity T4
 	BODY_FORM(273, 4), MIND_FORM(274, 4), SPIRIT_FORM(275, 4), MIMIC_FORM(276, 4),
 	//Power of Many T4
@@ -1530,12 +1530,6 @@ public enum Talent {
 			Buff.prolong(Dungeon.hero, DivineSense.DivineSenseTracker.class, Dungeon.hero.cooldown()+1);
 		}
 
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-		&& Random.Float() < Dungeon.hero.pointsInTalent(SHARED_CHARGE) * 0.15f){
-			Buff.prolong( hero, Recharging.class, 1);
-			ScrollOfRecharging.charge( hero );
-		}
-
 		// 10/20/30%
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
 				&& Dungeon.hero.hasTalent(CLEANSE)
@@ -1847,7 +1841,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, PRECISE_ASSAULT, DEADLY_FOLLOWUP, AGILE_COUNTATK);
 				break;
 			case CLERIC:
-				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING, SHARED_CHARGE);
+				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING, FLASH);
 				break;
 			case EXPLORER:
 				Collections.addAll(tierTalents, DEMOLITION, DIG_THE_WELL, CONVENIENT_SHOVEL);
@@ -2039,6 +2033,7 @@ public enum Talent {
 	private static final HashMap<String, String> renamedTalents = new HashMap<>();
 	static{
 		//X_U_N v4.2.1
+		renamedTalents.put("SHARED_CHARGE",				"FLASH");
 		renamedTalents.put("THROWN_EVIL",				"INFERNO");
 		//X_U_N v2.1.0
 		renamedTalents.put("BLURRING_BODY",             "WICKED_GROWTH");

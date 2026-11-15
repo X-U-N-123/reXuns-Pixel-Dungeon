@@ -138,22 +138,24 @@ public abstract class ClericSpell {
 
 		} else if (tier == 3){
 
-			if (cleric.subClass == HeroSubClass.PRIEST) {
-				spells.add(Radiance.INSTANCE);
-
-			} else if (cleric.subClass == HeroSubClass.PALADIN){
-				spells.add(Smite.INSTANCE);
-
-			} else if (cleric.subClass == HeroSubClass.PREACHER){
-				spells.add(ProtectiveBookpage.INSTANCE);
+			switch (cleric.subClass) {
+				case PRIEST:
+					spells.add(Radiance.INSTANCE);
+					break;
+				case PALADIN:
+					spells.add(Smite.INSTANCE);
+					break;
+				case PREACHER:
+					spells.add(ProtectiveBookpage.INSTANCE);
+					break;
+				default: break;
 			}
 
 			if (cleric.hasTalent(Talent.CLEANSE)){
 				spells.add(Cleanse.INSTANCE);
 			}
-
-			if (cleric.hasTalent(Talent.SHARED_CHARGE)){
-				spells.add(SharedCharge.INSTANCE);
+			if (cleric.hasTalent(Talent.FLASH)){
+				spells.add(Flash.INSTANCE);
 			}
 
 			if (cleric.hasTalent(Talent.HOLY_LANCE)){
@@ -203,8 +205,8 @@ public abstract class ClericSpell {
 			if (cleric.hasTalent(Talent.JUDGEMENT)){
 				spells.add(Judgement.INSTANCE);
 			}
-			if (cleric.hasTalent(Talent.FLASH)){
-				spells.add(Flash.INSTANCE);
+			if (cleric.hasTalent(Talent.SHARED_CHARGE)){
+				spells.add(SharedCharge.INSTANCE);
 			}
 			if (cleric.hasTalent(Talent.HOLY_REGENERATION)){
 				spells.add(HolyRegeneration.INSTANCE);

@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -45,7 +46,11 @@ public class SharedCharge extends ClericSpell{
 
     @Override
     public int chargeUse(Hero hero) {
-        return 2;
+        if (hero.buff(AscendedForm.AscendBuff.class) != null){
+            return 2 + hero.buff(AscendedForm.AscendBuff.class).sharedChargeCasts;
+        } else {
+            return 2;
+        }
     }
 
     @Override
@@ -55,15 +60,16 @@ public class SharedCharge extends ClericSpell{
 
     @Override
     public boolean canCast(Hero hero) {
-        return super.canCast(hero) && hero.hasTalent(Talent.SHARED_CHARGE);
+        return super.canCast(hero) && hero.hasTalent(Talent.SHARED_CHARGE)
+                && hero.buff(AscendedForm.AscendBuff.class) != null;
     }
 
     @Override
     public void onCast(HolyTome tome, Hero hero) {
 
-        Buff.affect(hero, Recharging.class, 2+hero.pointsInTalent(Talent.SHARED_CHARGE));
-        //2/3 turns of artifact recharging
-        ArtifactRecharge recharge = Buff.affect(hero, ArtifactRecharge.class).extend(2 + hero.pointsInTalent(Talent.SHARED_CHARGE));
+        Buff.affect(hero, Recharging.class, 1+hero.pointsInTalent(Talent.SHARED_CHARGE));
+        //2/3 turns of artifact recharging, 1 less turn as this is immediate
+        ArtifactRecharge recharge = Buff.affect(hero, ArtifactRecharge.class).extend(1 + hero.pointsInTalent(Talent.SHARED_CHARGE));
         recharge.ignoreHornOfPlenty = false;
         recharge.ignoreHolyTome = true;
 
@@ -72,6 +78,7 @@ public class SharedCharge extends ClericSpell{
 
         onSpellCast(tome, hero);
         hero.sprite.operate(hero.pos);
+        hero.buff(AscendedForm.AscendBuff.class).sharedChargeCasts++;
     }
 
 }

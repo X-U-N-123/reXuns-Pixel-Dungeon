@@ -68,7 +68,7 @@ public class AscendedForm extends ArmorAbility {
 
 	@Override
 	public Talent[] talents() {
-		return new Talent[]{Talent.DIVINE_INTERVENTION, Talent.JUDGEMENT, Talent.FLASH, Talent.HOLY_REGENERATION, Talent.HEROIC_ENERGY};
+		return new Talent[]{Talent.DIVINE_INTERVENTION, Talent.JUDGEMENT, Talent.SHARED_CHARGE, Talent.HOLY_REGENERATION, Talent.HEROIC_ENERGY};
 	}
 
 	public static class AscendBuff extends ShieldBuff {
@@ -80,7 +80,8 @@ public class AscendedForm extends ArmorAbility {
 			shieldUsePriority = 1;
 		}
 
-		public static float DURATION = 10f;
+		public static float DURATION = 11;
+		//1 more turn as casting it costs a turn
 
 		@Override
 		public int icon() {
@@ -105,7 +106,7 @@ public class AscendedForm extends ArmorAbility {
 
 		public int left = 10;
 		public int spellCasts = 0;
-		public int flashCasts = 0;
+		public int sharedChargeCasts = 0;
 		public boolean divineInverventionCast = false;
 		public boolean holyRegenerationCast = false;
 
@@ -142,7 +143,7 @@ public class AscendedForm extends ArmorAbility {
 
 		public static final String LEFT = "left";
 		public static final String SPELL_CASTS = "spell_casts";
-		public static final String FLASH_CASTS = "flash_casts";
+		public static final String SHARED_CHARGE_CASTS = "flash_casts";
 		public static final String DIVINE_INTERVENTION_CAST = "divine_intervention_cast";
 		public static final String HOLY_PROTECTION_CAST = "holy_protection_cast";
 
@@ -151,7 +152,7 @@ public class AscendedForm extends ArmorAbility {
 			super.storeInBundle(bundle);
 			bundle.put(LEFT, left);
 			bundle.put(SPELL_CASTS, spellCasts);
-			bundle.put(FLASH_CASTS, flashCasts);
+			bundle.put(SHARED_CHARGE_CASTS, sharedChargeCasts);
 			bundle.put(DIVINE_INTERVENTION_CAST, divineInverventionCast);
 			bundle.put(HOLY_PROTECTION_CAST, holyRegenerationCast);
 		}
@@ -161,7 +162,7 @@ public class AscendedForm extends ArmorAbility {
 			super.restoreFromBundle(bundle);
 			left = bundle.getInt(LEFT);
 			spellCasts = bundle.getInt(SPELL_CASTS);
-			flashCasts = bundle.getInt(FLASH_CASTS);
+			sharedChargeCasts = bundle.getInt(SHARED_CHARGE_CASTS);
 			divineInverventionCast = bundle.getBoolean(DIVINE_INTERVENTION_CAST);
 			holyRegenerationCast = bundle.getBoolean(HOLY_PROTECTION_CAST);
 		}

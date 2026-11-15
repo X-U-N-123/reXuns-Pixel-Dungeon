@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
@@ -31,6 +32,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invulnerability;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.UnRealTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
@@ -39,9 +42,17 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
@@ -50,7 +61,9 @@ import java.util.ArrayList;
 
 public class BoneSpike extends MeleeWeapon {
 
-    public static final String AC_PRICK = "prick";
+    private static final String AC_PRICK = "prick";
+    private static final String AC_ID    = "IDENTIFY";
+
     public static final Class<? extends FlavourBuff>[] usableDebuffs
         = new Class[]{Cripple.class, Weakness.class, Vulnerable.class, Blindness.class, Vertigo.class, Hex.class};
 
@@ -76,6 +89,7 @@ public class BoneSpike extends MeleeWeapon {
     public ArrayList<String> actions(Hero hero) {
         ArrayList<String> actions = super.actions( hero );
         if (hero.buff(PrickCooldown.class) == null) actions.add(AC_PRICK);
+        if (hero.hasTalent(Talent.BLOOD_INTUITION) && hero.buff(Invulnerability.class) == null) actions.add( AC_ID );
         return actions;
     }
 
@@ -114,6 +128,40 @@ public class BoneSpike extends MeleeWeapon {
             hero.sprite.operate( hero.pos );
             Sample.INSTANCE.play(Assets.Sounds.CURSED);
             hero.sprite.emitter().burst( ShadowParticle.CURSE, 3 );
+
+        } else if (action.equals(AC_ID) && hero.hasTalent(Talent.BLOOD_INTUITION)){
+            int dmg = hero.lvl / (1 + hero.pointsInTalent(Talent.BLOOD_INTUITION))
+                    + 7 - 2 * hero.pointsInTalent(Talent.BLOOD_INTUITION);
+
+            if (hero.HP + hero.shielding() <= dmg || hero.buff(Invulnerability.class) != null) {
+                GLog.w(Messages.get(this, "no_enough_hp"));
+                return;
+            }
+
+            GameScene.selectItem(new WndBag.ItemSelector() {
+                @Override
+                public String textPrompt() {
+                    return Messages.get(this, "prompt");
+                }
+
+                @Override
+                public boolean itemSelectable(Item item) {
+                    return (item instanceof EquipableItem || item instanceof Wand) && !item.isIdentified();
+                }
+
+                @Override
+                public void onSelect(Item item) {
+                    if (item == null) return;
+
+                    ScrollOfIdentify.IDItem(item);
+                    Buff.affect(hero, UnRealTracker.class).damage = dmg;
+                    hero.damage(dmg, this);
+                    Sample.INSTANCE.play(Assets.Sounds.CURSED);
+                    hero.sprite.operate(hero.pos);
+                    hero.sprite.emitter().burst(ShadowParticle.CURSE, 6 - hero.pointsInTalent(Talent.BLOOD_INTUITION));
+                    hero.spendAndNext(Actor.TICK);
+                }
+            });
         }
     }
 
