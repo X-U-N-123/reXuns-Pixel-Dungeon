@@ -294,7 +294,7 @@ public class Imp extends NPC {
 		}
 
 		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
-			if (!spawned && (Dungeon.depth == devPickaxe.questDepth ||
+			if (!spawned && devPickaxe.questDepth >= 0 && (Dungeon.depth == devPickaxe.questDepth ||
 					(Dungeon.depth > 16 && Random.Int( 20 - Dungeon.depth ) == 0))) {
 
 				rooms.add(new AmbitiousImpRoom());
@@ -343,7 +343,7 @@ public class Imp extends NPC {
 				for (Item i : rewardOptions){
 					i.cursed = false;
 				}
-				devPickaxe.questDepth = -1;
+				devPickaxe.questDepth = 0;
 			}
 
 			return rooms;

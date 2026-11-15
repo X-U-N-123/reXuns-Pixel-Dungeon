@@ -472,7 +472,8 @@ public class Dungeon {
 		int lookAhead = depth;
 		lookAhead += 30*branch; //Assumes depth is always 1-30, and branch is always 0 or higher
 
-		Random.pushGenerator( seed );
+		Random.pushGenerator( devPickaxe.onResetting ? (int)Statistics.duration : seed);
+		devPickaxe.onResetting = false;
 
 			for (int i = 0; i < lookAhead; i ++) {
 				Random.Long(); //we don't care about these values, just need to go through them
@@ -656,9 +657,10 @@ public class Dungeon {
 
 	public static boolean labRoomNeeded(){
 		//one laboratory each floor set, in floor 3 or 4, 1/2 chance each floor
-		if (devPickaxe.labDepth == depth) {
-			devPickaxe.labDepth = -1;
-			return true;
+		if (devPickaxe.alchemyDepth != 0) {
+			boolean b = depth == devPickaxe.alchemyDepth;
+			devPickaxe.alchemyDepth = 0;
+			return b;
 		}
 
 		int region = 1+depth/5;

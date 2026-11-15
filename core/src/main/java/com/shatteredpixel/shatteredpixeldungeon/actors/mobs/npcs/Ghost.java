@@ -305,7 +305,7 @@ public class Ghost extends NPC {
 		}
 		
 		public static void spawn( SewerLevel level, Room room ) {
-			if (!spawned && (devPickaxe.questDepth == Dungeon.depth ||
+			if (!spawned && devPickaxe.questDepth >= 0 && (devPickaxe.questDepth == Dungeon.depth ||
 			(Dungeon.depth > 1 && Random.Int( 5 - Dungeon.depth ) == 0))) {
 				
 				Ghost ghost = new Ghost();
@@ -366,7 +366,7 @@ public class Ghost extends NPC {
 					glyph = null;
 				}
 
-				devPickaxe.questDepth = -1;
+				devPickaxe.questDepth = 0;
 
 			}
 		}

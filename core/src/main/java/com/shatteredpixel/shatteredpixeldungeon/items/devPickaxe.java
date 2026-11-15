@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WaterOfAwareness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WaterOfHealth;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WellWater;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DwarfCleric;
@@ -34,6 +35,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
+import com.shatteredpixel.shatteredpixeldungeon.items.spells.BeaconOfReturning;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -72,8 +75,13 @@ public class devPickaxe extends Item {
 
 	private int radius = 1;
 	private int chosenTerrain = 0;
-	public static int questDepth;
-	public static int labDepth = -1;
+
+	//0 for not using, -1 for no quest/alchemy
+	public static int questDepth = 0;
+	public static int alchemyDepth = 0;
+
+	public static boolean backpackNeeded = false;
+	public static boolean onResetting = false;
 
 	{
 		defaultAction = AC_MINE;
@@ -150,6 +158,7 @@ public class devPickaxe extends Item {
 			defaultAction = action;
 		}
 		if (action.contains(AC_RESET)){
+			questDepth = -1;
 			for (Mob m: Dungeon.level.mobs){
 				if (m instanceof Ghost) {
 					questDepth = Dungeon.depth;
@@ -172,13 +181,52 @@ public class devPickaxe extends Item {
 					DwarfCleric.Quest.reset();
 				}
 			}
+			alchemyDepth = -1;
 			if (Dungeon.level instanceof RegularLevel)
 				for (Room r : ((RegularLevel) Dungeon.level).rooms())
 					if (r instanceof LaboratoryRoom) {
-						labDepth = Dungeon.depth;
+						alchemyDepth = Dungeon.depth;
 						break;
 					}
+			Notes.remove(Notes.Landmark.CHASM_FLOOR);
+			Notes.remove(Notes.Landmark.WATER_FLOOR);
+			Notes.remove(Notes.Landmark.GRASS_FLOOR);
+			Notes.remove(Notes.Landmark.CHAOS_FLOOR);
+			Notes.remove(Notes.Landmark.DARK_FLOOR);
+			Notes.remove(Notes.Landmark.LARGE_FLOOR);
+			Notes.remove(Notes.Landmark.TRAPS_FLOOR);
+			Notes.remove(Notes.Landmark.SECRETS_FLOOR);
 
+			Notes.remove(Notes.Landmark.ALCHEMY);
+			Notes.remove(Notes.Landmark.GARDEN);
+			Notes.remove(Notes.Landmark.DISTANT_WELL);
+			Notes.remove(Notes.Landmark.WELL_OF_HEALTH);
+			Notes.remove(Notes.Landmark.WELL_OF_AWARENESS);
+			Notes.remove(Notes.Landmark.SACRIFICIAL_FIRE);
+			Notes.remove(Notes.Landmark.STATUE);
+			Notes.remove(Notes.Landmark.MIS_TOWER);
+
+			BeaconOfReturning.BeaconTracker tracker1 = hero.buff(BeaconOfReturning.BeaconTracker.class);
+			if (tracker1 != null && tracker1.returnDepth == Dungeon.depth && tracker1.returnBranch == Dungeon.branch){
+				tracker1.detach();
+				Notes.remove(Notes.Landmark.BEACON_LOCATION);
+			}
+			WarpBeacon.WarpBeaconTracker tracker2 = hero.buff(WarpBeacon.WarpBeaconTracker.class);
+			if (tracker2 != null && tracker2.depth == Dungeon.depth && tracker2.branch == Dungeon.branch){
+				tracker2.detach();
+				Notes.remove(Notes.Landmark.MAGE_WARP);
+			}
+			Notes.remove(Notes.Landmark.SCOUT_USED);
+			Notes.remove(Notes.Landmark.FORESIGHT);
+
+			backpackNeeded = false;
+			for (Heap h : Dungeon.level.heaps.valueList()) for (Item i : h.items)
+				if (i instanceof LostBackpack){
+					backpackNeeded = true;
+					break;
+				}
+
+			onResetting = true;
 			InterlevelScene.mode = InterlevelScene.Mode.RESET;
 			Game.switchScene(InterlevelScene.class);
 			defaultAction = AC_RESET;

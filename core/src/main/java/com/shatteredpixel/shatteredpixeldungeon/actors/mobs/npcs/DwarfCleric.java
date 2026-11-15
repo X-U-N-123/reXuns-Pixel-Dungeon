@@ -362,7 +362,7 @@ public class DwarfCleric extends Mob {
 		}
 
 		public static ArrayList<Room> spawn(ArrayList<Room> rooms ) {
-			if (!spawned && (Dungeon.depth == devPickaxe.questDepth ||
+			if (!spawned && devPickaxe.questDepth >= 0 && (Dungeon.depth == devPickaxe.questDepth ||
 					(Dungeon.depth > 21 && Random.Int( 25 - Dungeon.depth ) == 0))) {
 
 				rooms.add(new ClericHideRoom());
@@ -370,7 +370,7 @@ public class DwarfCleric extends Mob {
 
 				rewardType = -1;
 
-				devPickaxe.questDepth = -1;
+				devPickaxe.questDepth = 0;
 			}
 
 			return rooms;

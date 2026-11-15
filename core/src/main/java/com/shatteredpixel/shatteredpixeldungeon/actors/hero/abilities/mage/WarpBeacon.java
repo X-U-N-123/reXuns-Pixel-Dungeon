@@ -247,9 +247,9 @@ public class WarpBeacon extends ArmorAbility {
 			revivePersists = true;
 		}
 
-		int pos;
-		int depth;
-		int branch;
+		public int pos;
+		public int depth;
+		public int branch;
 
 		Emitter e;
 

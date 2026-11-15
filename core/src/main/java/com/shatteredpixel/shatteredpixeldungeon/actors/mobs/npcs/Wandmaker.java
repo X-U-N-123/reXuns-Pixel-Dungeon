@@ -334,7 +334,7 @@ public class Wandmaker extends NPC {
 		
 		public static ArrayList<Room> spawnRoom( ArrayList<Room> rooms) {
 			questRoomSpawned = false;
-			if (!spawned && (type != 0 || (Dungeon.depth == devPickaxe.questDepth ||
+			if (!spawned && devPickaxe.questDepth >= 0 && (type != 0 || (Dungeon.depth == devPickaxe.questDepth ||
 			(Dungeon.depth > 6 && Random.Int( 10 - Dungeon.depth ) == 0)))) {
 
 				// decide between 1,2, or 3 for quest type.
@@ -353,7 +353,7 @@ public class Wandmaker extends NPC {
 				}
 		
 				questRoomSpawned = true;
-				devPickaxe.questDepth = -1;
+				devPickaxe.questDepth = 0;
 				
 			}
 			return rooms;

@@ -200,7 +200,7 @@ public class Bomb extends Item {
 				}
 
 				if (Dungeon.level.flamable[i] && (Dungeon.level.map[i] == Terrain.BARRICADE
-						|| curUser.pointsInTalent(Talent.EXPLOSION_PROOF) < 3 || !grenadierThrown)) {
+						|| !grenadierThrown || curUser.pointsInTalent(Talent.EXPLOSION_PROOF) < 3)) {
 					Dungeon.level.destroy(i);
 					GameScene.updateMap(i);
 					terrainAffected = true;

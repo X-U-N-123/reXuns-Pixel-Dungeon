@@ -42,10 +42,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
 import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.devPickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SupplyRation;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.DocumentPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.GuidePage;
@@ -191,18 +193,15 @@ public abstract class RegularLevel extends Level {
 	
 	protected Builder builder(){
 		if (feeling == Feeling.CHAOS){
-			return new BranchesBuilder().setPathLength(0.33f, new float[]{0, 1});
+			return new BranchesBuilder()
+					.setPathLength(0.33f, new float[]{0, 1});
 		}
 		if (Random.Int(2) == 0){
 			return new LoopBuilder()
-					.setLoopShape( 2 ,
-							Random.Float(0f, 0.65f),
-							Random.Float(0f, 0.50f));
+					.setLoopShape( 2, Random.Float(0f, 0.65f), Random.Float(0f, 0.50f));
 		} else {
 			return new FigureEightBuilder()
-					.setLoopShape( 2 ,
-							Random.Float(0.3f, 0.8f),
-							0f);
+					.setLoopShape( 2, Random.Float(0.3f, 0.8f), 0f);
 		}
 
 	}
@@ -726,6 +725,29 @@ public abstract class RegularLevel extends Level {
 					losBlocking[cell] = false;
 				}
 				drop( Generator.randomUsingDefaults(), cell).hidden = true;
+			}
+		Random.popGenerator();
+
+		//devPickaxe reset backpack
+		Random.pushGenerator(Random.Long());
+			if (devPickaxe.backpackNeeded){
+				int invPos;
+				int tries = 0;
+				do {
+					invPos = randomDropCell();
+					tries++;
+
+					//prevents spawning on traps or plants, prefers farther locations first
+				} while (traps.get(invPos) != null
+						|| (plants.get(invPos) != null && tries < 500)
+						|| trueDistance(invPos, entrance()) <= 30 - (tries/10));
+
+				if (map[invPos] == Terrain.HIGH_GRASS || map[invPos] == Terrain.FURROWED_GRASS) {
+					map[invPos] = Terrain.GRASS;
+					losBlocking[invPos] = false;
+				}
+				drop(new LostBackpack(), invPos);
+				devPickaxe.backpackNeeded = false;
 			}
 		Random.popGenerator();
 

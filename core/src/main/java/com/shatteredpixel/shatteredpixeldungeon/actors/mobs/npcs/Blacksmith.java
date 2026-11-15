@@ -348,7 +348,7 @@ public class Blacksmith extends NPC {
 		}
 		
 		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
-			if (!spawned && (Dungeon.depth == devPickaxe.questDepth ||
+			if (!spawned && devPickaxe.questDepth >= 0 && (Dungeon.depth == devPickaxe.questDepth ||
 			(Dungeon.depth > 11 && Random.Int( 15 - Dungeon.depth ) == 0))) {
 				
 				rooms.add(new BlacksmithRoom());
@@ -359,7 +359,8 @@ public class Blacksmith extends NPC {
 				
 				given = false;
 				generateRewards( true );
-				
+
+				devPickaxe.questDepth = 0;
 			}
 			return rooms;
 		}
