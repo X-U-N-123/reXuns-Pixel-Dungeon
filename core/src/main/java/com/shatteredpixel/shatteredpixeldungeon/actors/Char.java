@@ -164,7 +164,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportat
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
-import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.FerretTuft;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfAvalanche;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
@@ -791,9 +790,7 @@ public abstract class Char extends Actor {
 		for (ChampionEnemy buff : attacker.buffs(ChampionEnemy.class)){
 			acuRoll *= buff.AccuracyFactor();
 		}
-		if (attacker == hero && hero.subClass == HeroSubClass.GUARD && hero.shielding() > 0) {
-			acuRoll *= 1.2f;
-		}
+		if (attacker.buff(UDisk.ACCModifyTracker.class) != null) acuRoll *= 0.4f;
 		acuRoll *= AscensionChallenge.statModifier(attacker);
 		if (hero.heroClass != HeroClass.CLERIC
 				&& hero.hasTalent(Talent.BLESS)
@@ -803,25 +800,10 @@ public abstract class Char extends Actor {
 		}
 		acuRoll *= accMulti;
 
-		if (defender.buff(UDisk.ACCModifyTracker.class) != null) defStat -= 7;
 		float defRoll = Random.Float( defStat );
 		if (defender.buff(Bless.class) != null) defRoll *= 1.25f;
 		if (defender.buff(  Hex.class) != null) defRoll *= 0.8f;
 		if (defender.buff( Daze.class) != null) defRoll *= 0.5f;
-		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
-			defRoll *= buff.EvasionFactor();
-		}
-		if (defender == hero && hero.subClass == HeroSubClass.GUARD && hero.shielding() > 0) {
-			defRoll *= 1.2f;
-		}
-		defRoll *= AscensionChallenge.statModifier(defender);
-		if (hero.heroClass != HeroClass.CLERIC
-				&& hero.hasTalent(Talent.BLESS)
-				&& defender.alignment == Alignment.ALLY){
-			// + 4%/6%
-			defRoll *= 1.02f + 0.02f*hero.pointsInTalent(Talent.BLESS);
-		}
-		defRoll *= FerretTuft.evasionMultiplier();
 
 		if (acuRoll >= defRoll){
 			hitMissIcon = FloatingText.getHitReasonIcon(attacker, acuRoll, defender, defRoll);

@@ -171,6 +171,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.EmptyMagnifier;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.FerretTuft;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.StarPoxCover;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ThirteenLeafClover;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
@@ -672,6 +673,8 @@ public class Hero extends Char {
             }
         }
 
+		if (subClass == HeroSubClass.GUARD && shielding() > 0) accuracy *= 1.2f;
+
 		if ((Dungeon.level.map[pos] == Terrain.EMPTY || Dungeon.level.map[pos] == Terrain.EMPTY_DECO)
 		&& heroClass == HeroClass.EXPLORER)
 			accuracy *= 1.15f;
@@ -680,10 +683,10 @@ public class Hero extends Char {
 			accuracy *= 1 + Dungeon.gold / (lvl * 100f * (5 - pointsInTalent(Talent.DEALING_DISSIDENTS)));
 		}
 
-		int skill = attackSkill;
+		float skill = attackSkill;
 
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0]))
-			if (m.buff(UDisk.ACCModifyTracker.class) != null) skill += 7;
+			if (m.buff(UDisk.ACCModifyTracker.class) != null) skill *= 1.6f;
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return (int)(skill * accuracy * wep.accuracyFactor( this, target ));
@@ -738,6 +741,10 @@ public class Hero extends Char {
 				return INFINITE_EVASION;
 			}
 		}
+
+		if (subClass == HeroSubClass.GUARD && shielding() > 0) evasion *= 1.2f;
+
+		evasion *= FerretTuft.evasionMultiplier();
 
 		for (EvasionModifier e : buffs(EvasionModifier.class)) evasion *= e.scale;
 
@@ -943,6 +950,7 @@ public class Hero extends Char {
 	@Override
 	public boolean canSurpriseAttack(){
 		KindOfWeapon w = belongings.attackingWeapon();
+		if (invisible > 0)											   return true;
 		if (!(w instanceof Weapon))                                    return true;
 		if (RingOfForce.fightingUnarmed(this))                    return true;
 		if (STR() < ((Weapon)w).STRReq())                              return false;

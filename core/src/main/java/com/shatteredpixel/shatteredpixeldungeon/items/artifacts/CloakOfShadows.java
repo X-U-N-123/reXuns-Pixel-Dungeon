@@ -244,7 +244,7 @@ public class CloakOfShadows extends Artifact {
 		@Override
 		public boolean act() {
 			if (!isEquipped(Dungeon.hero)) {
-				detach();
+				ActionIndicator.clearAction();
 				return true;
 			}
 			if (charge < chargeCap && !isCursed()) {
@@ -315,7 +315,7 @@ public class CloakOfShadows extends Artifact {
 		@Override
 		public void doAction() {
 			if (!isEquipped(Dungeon.hero)) {
-				detach();
+				ActionIndicator.clearAction();
 				return;
 			}
 			GameScene.selectCell(new CellSelector.Listener() {

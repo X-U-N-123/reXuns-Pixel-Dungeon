@@ -69,6 +69,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Feint;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.pillager.CoinBombard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
@@ -103,6 +104,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.BottledDynamite;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CursedCoin;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ExoticCrystals;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.FerretTuft;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.MagicalGem;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SolidifiedMetal;
@@ -938,25 +940,33 @@ public abstract class Mob extends Char {
 						|| ((Weapon) h.belongings.attackingWeapon()).STRReq() <= h.STR()){
 					return 0;
 				}
-			} else {
-				return 0;
-			}
+			} else return 0;
 		}
 
-		if (surprisedBy(enemy)
-				|| paralysed != 0
+		if (surprisedBy(enemy) || paralysed != 0
 				|| (alignment == Alignment.ALLY && enemy == hero)) {
 			return 0;
 		} else {
 
-			float boost = 1f;
+			float evasion = defenseSkill;
 
 			if (buff(JusticeStrike.JusticeStrikeBuff.class) != null)
-				boost *= 0.75f - 0.25f*hero.pointsInTalent(Talent.JUSTICE_STRIKE);
+				evasion *= 0.75f - 0.25f*hero.pointsInTalent(Talent.JUSTICE_STRIKE);
 
-			for (EvasionModifier e : buffs(EvasionModifier.class)) boost *= e.scale;
+			for (ChampionEnemy buff : buffs(ChampionEnemy.class)) evasion *= buff.EvasionFactor();
 
-			return Math.round(defenseSkill * boost);
+			evasion *= AscensionChallenge.statModifier(this);
+			if (hero.heroClass != HeroClass.CLERIC
+					&& hero.hasTalent(Talent.BLESS)
+					&& alignment == Alignment.ALLY){
+				// + 4%/6%
+				evasion *= 1.02f + 0.02f*hero.pointsInTalent(Talent.BLESS);
+			}
+			evasion *= FerretTuft.evasionMultiplier();
+
+			for (EvasionModifier e : buffs(EvasionModifier.class)) evasion *= e.scale;
+
+			return Math.round(evasion);
 		}
 	}
 	
@@ -1288,6 +1298,9 @@ public abstract class Mob extends Char {
 			dropBonus *= 1 + 0.1f * hero.pointsInTalent(Talent.FULLY_RETURN);
 
 		dropBonus *= ShardOfOblivion.lootChanceMultiplier();
+
+		if (buff(CoinBombard.LootTracker.class) != null)
+			dropBonus *= 1 + 0.2f * hero.pointsInTalent(Talent.LOOT_PILLAGE);
 
 		if (Dungeon.isChallenged(Challenges.CRAZY_LOOT) && plunderedItem != null) dropBonus /= 2f;
 

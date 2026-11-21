@@ -61,9 +61,9 @@ public class ShardOfOblivion extends Trinket {
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", buffedLvl()+1);
+			return Messages.get(this, "stats_desc", buffedLvl()+2);
 		} else {
-			return Messages.get(this, "stats_desc", 1);
+			return Messages.get(this, "stats_desc", 2);
 		}
 	}
 
@@ -218,9 +218,6 @@ public class ShardOfOblivion extends Trinket {
 		if (Dungeon.hero.buff(ThrownUseTracker.class) != null){
 			wornUnIDed++;
 		}
-
-		wornUnIDed = Math.min(wornUnIDed, level+1);
-		return 1f + .2f*wornUnIDed;
-
+		return 1f + .2f*Math.min(wornUnIDed, level+2);
 	}
 }
