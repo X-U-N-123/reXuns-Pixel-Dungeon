@@ -198,11 +198,14 @@ public class Artifact extends KindofMisc {
 				Buff.affect(Dungeon.hero, ArcaneArmor.class)
 					.set(Math.round(4 * Armor.Glyph.genericProcChanceMultiplier(Dungeon.hero)), 2);
 			else if (a.glyph instanceof Obfuscation)
-				Buff.affect(Dungeon.hero, ElixirOfConcealment.Conceal.class, 3);
+				Buff.affect(Dungeon.hero, ElixirOfConcealment.Conceal.class,
+					4 * Armor.Glyph.genericProcChanceMultiplier(Dungeon.hero));
 			else if (a.glyph instanceof Freezingglyph)
-				Buff.affect(Dungeon.hero, FrostImbue.class, 3);
+				Buff.affect(Dungeon.hero, FrostImbue.class,
+					3 * Armor.Glyph.genericProcChanceMultiplier(Dungeon.hero));
 			else if (a.glyph instanceof Brimstone)
-				Buff.affect(Dungeon.hero, FireImbue.class).set(4);
+				Buff.affect(Dungeon.hero, FireImbue.class)
+					.set(1 + Math.round(3 * Armor.Glyph.genericProcChanceMultiplier(Dungeon.hero)));
 			else if (a.glyph instanceof Camouflage){
 				int terr = Dungeon.level.map[Dungeon.hero.pos];
 				if (terr == Terrain.EMPTY || terr == Terrain.EMBERS || terr == Terrain.EMPTY_DECO ||

@@ -97,7 +97,7 @@ public abstract class ClericSpell {
 
 		if (hero.buff(AscendedForm.AscendBuff.class) != null){
 			hero.buff(AscendedForm.AscendBuff.class).spellCasts++;
-			hero.buff(AscendedForm.AscendBuff.class).incShield((int)(10*chargeUse(hero)));
+			hero.buff(AscendedForm.AscendBuff.class).incShield(10*chargeUse(hero));
 		}
 	}
 
