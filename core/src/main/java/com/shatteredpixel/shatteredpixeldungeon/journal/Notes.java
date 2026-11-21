@@ -257,6 +257,7 @@ public class Notes {
 				case SCOUT_USED:    return Messages.get(Scout.class, "name");
 				case FORESIGHT:     return Talent.ROGUES_FORESIGHT.title();
 				case CLERIC:        return Messages.get(DwarfCleric.class, "name");
+				case MIS_TOWER:     return Messages.get(MissileTower.class, "name");
 			}
 		}
 

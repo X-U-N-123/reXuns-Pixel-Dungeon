@@ -23,8 +23,11 @@ package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArcaneArmor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FireImbue;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FrostImbue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -35,9 +38,18 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindofMisc;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Camouflage;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Flow;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Freezingglyph;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Obfuscation;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Swiftness;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfConcealment;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -176,12 +188,29 @@ public class Artifact extends KindofMisc {
 		Armor a = Dungeon.hero.belongings.armor();
 		if (Random.Int(4) < Dungeon.hero.pointsInTalent(Talent.PERFECT_COLLECTION)
 				&& a != null && a.hasGoodGlyph()){
-			a.glyph.proc(a, target, Dungeon.hero, artifLevel);
+			a.glyph.proc(a, target, Dungeon.hero, 2 * artifLevel);
 			if (a.glyph instanceof Swiftness)
 				Buff.affect(Dungeon.hero, Haste.class,
 					2.67f * Armor.Glyph.genericProcChanceMultiplier(Dungeon.hero));
 			else if (a.glyph instanceof Flow)
 				Dungeon.level.setCellToWater(true, target.pos);
+			else if (a.glyph instanceof AntiMagic)
+				Buff.affect(Dungeon.hero, ArcaneArmor.class)
+					.set(Math.round(4 * Armor.Glyph.genericProcChanceMultiplier(Dungeon.hero)), 2);
+			else if (a.glyph instanceof Obfuscation)
+				Buff.affect(Dungeon.hero, ElixirOfConcealment.Conceal.class, 3);
+			else if (a.glyph instanceof Freezingglyph)
+				Buff.affect(Dungeon.hero, FrostImbue.class, 3);
+			else if (a.glyph instanceof Brimstone)
+				Buff.affect(Dungeon.hero, FireImbue.class).set(4);
+			else if (a.glyph instanceof Camouflage){
+				int terr = Dungeon.level.map[Dungeon.hero.pos];
+				if (terr == Terrain.EMPTY || terr == Terrain.EMBERS || terr == Terrain.EMPTY_DECO ||
+						terr == Terrain.GRASS || terr == Terrain.FURROWED_GRASS || terr == Terrain.WATER){
+					Level.set(Dungeon.hero.pos, Terrain.HIGH_GRASS);
+					GameScene.updateMap(Dungeon.hero.pos);
+				}
+			}
 		}
 	}
 

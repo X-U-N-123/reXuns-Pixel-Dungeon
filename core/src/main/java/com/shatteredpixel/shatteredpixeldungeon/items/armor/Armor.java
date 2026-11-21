@@ -634,7 +634,8 @@ public class Armor extends EquipableItem {
 			}
 
 			if (defender instanceof Hero && Random.Int(4) < ((Hero) defender).pointsInTalent(Talent.PERFECT_COLLECTION)
-					&& ((Hero) defender).belongings.weapon() != null){
+					&& ((Hero) defender).belongings.weapon() != null
+					&& ((Weapon)((Hero) defender).belongings.weapon()).hasGoodEnchant()){
 				ench = ( (Weapon) ( ((Hero) defender).belongings.weapon() ) ).enchantment;
 			}
 

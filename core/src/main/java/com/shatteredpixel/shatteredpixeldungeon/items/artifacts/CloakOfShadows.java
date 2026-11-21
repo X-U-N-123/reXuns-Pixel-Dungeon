@@ -104,7 +104,7 @@ public class CloakOfShadows extends Artifact {
 
 			if (activeBuff == null){
 				if (!isEquipped(hero) && !hero.hasTalent(Talent.LIGHT_CLOAK)) GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-				else if (cursed)       GLog.i( Messages.get(this, "cursed") );
+				else if (cursed && hero.pointsInTalent(Talent.CURSED_POWER) < 3) GLog.i( Messages.get(this, "cursed") );
 				else if (charge <= 0)  GLog.i( Messages.get(this, "no_charge") );
 				else {
 					hero.spend( 1f );
@@ -243,6 +243,10 @@ public class CloakOfShadows extends Artifact {
 	public class cloakRecharge extends ArtifactBuff implements ActionIndicator.Action {
 		@Override
 		public boolean act() {
+			if (!isEquipped(Dungeon.hero)) {
+				detach();
+				return true;
+			}
 			if (charge < chargeCap && !isCursed()) {
 				if (activeBuff == null && Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
@@ -262,18 +266,12 @@ public class CloakOfShadows extends Artifact {
 
 				while (partialCharge >= 1) {
 					charge++;
-					partialCharge -= 1;
-					if (charge == chargeCap){
-						partialCharge = 0;
-					}
-
+					partialCharge --;
+					if (charge == chargeCap) partialCharge = 0;
 				}
-			} else {
-				partialCharge = 0;
-			}
+			} else partialCharge = 0;
 
-			if (cooldown > 0)
-				cooldown --;
+			if (cooldown > 0) cooldown --;
 
 			updateQuickslot();
 
@@ -316,6 +314,10 @@ public class CloakOfShadows extends Artifact {
 
 		@Override
 		public void doAction() {
+			if (!isEquipped(Dungeon.hero)) {
+				detach();
+				return;
+			}
 			GameScene.selectCell(new CellSelector.Listener() {
 				@Override public String prompt() {
 					return Messages.get(Goldarrow.class, "where");
