@@ -555,7 +555,6 @@ public class Generator {
 					Scythe.class,
 					BladeOfUnreal.class,
 					Windblade.class,
-					//Zhouyi.class,
 					HiddenBlade.class
 			};
 			WEP_T3.defaultProbs = new float[]{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};

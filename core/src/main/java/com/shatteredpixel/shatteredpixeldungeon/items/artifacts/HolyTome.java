@@ -128,7 +128,7 @@ public class HolyTome extends Artifact {
 			if (container.owner instanceof Hero
 					&& passiveBuff == null
 					&& ((Hero) container.owner).hasTalent(Talent.LIGHT_READING)){
-				activate((Hero) container.owner);
+				activate(container.owner);
 			}
 			return true;
 		} else{

@@ -565,7 +565,8 @@ public class InterlevelScene extends PixelScene {
 						error.getMessage().equals("old save")) errorMsg = Messages.get(this, "io_error");
 
 				else throw new RuntimeException("fatal error occurred while moving between floors. " +
-							"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth, error);
+							"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth + " Customized:"
+							+ Dungeon.customize + " Challenges:" + Dungeon.challenges, error);
 
 				add( new WndError( errorMsg ) {
 					public void onBackPressed() {
@@ -586,8 +587,8 @@ public class InterlevelScene extends PixelScene {
 				if (!s.contains("FileUtils.bundleToFile")){
 					ShatteredPixelDungeon.reportException(
 							new RuntimeException("waited more than 10 seconds on levelgen. " +
-									"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth + " trace:" +
-									s));
+									"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth + " Customized:" + Dungeon.customize
+									+ " Challenges:" + Dungeon.challenges + " trace:" + s));
 				}
 			}
 			break;

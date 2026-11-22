@@ -14,8 +14,8 @@ allprojects {
         appName = 'Xun’s Pixel Dungeon'
         appPackageName = 'com.xun.xunspixeldungeon'
 
-        appVersionCode = 903
-        appVersionName = '4.2.1'
+        appVersionCode = 904
+        appVersionName = '4.2.2'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

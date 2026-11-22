@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.tampers.Tamper;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 
@@ -129,7 +130,6 @@ public class HeroIcon extends Image {
 	public static final int WHIRLPOOL       = 185;
 	public static final int ROCK            = 186;
     public static final int HYPNOSIS        = 187;
-	public static final int ACID            = 188;
 	public static final int SOUL            = 189;
 	public static final int GOLD            = 191;
 

@@ -300,20 +300,17 @@ public abstract class Char extends Actor {
 	
 	//swaps places by default
 	public boolean interact(Char c){
-
-		swapPos(c);
-
-		return true;
-	}
-
-	public void swapPos(Char c){
 		//don't allow char to swap onto hazard unless they're flying
 		//you can swap onto a hazard though, as you're not the one instigating the swap
-		if (!Dungeon.level.passable[pos] && !c.isFlying()) return;
+		if (!Dungeon.level.passable[pos] && !c.flying){
+			return true;
+		}
 
 		//can't swap into a space without room
 		if (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[c.pos]
-				|| c.properties().contains(Property.LARGE) && !Dungeon.level.openSpace[pos]) return;
+			|| c.properties().contains(Property.LARGE) && !Dungeon.level.openSpace[pos]){
+			return true;
+		}
 
 		//we do a little raw position shuffling here so that the characters are never
 		// on the same cell when logic such as occupyCell() is triggered
@@ -321,25 +318,27 @@ public abstract class Char extends Actor {
 		int newPos = c.pos;
 
 		//can't swap or ally warp if either char is immovable
-		if (hasProp(this, Property.IMMOVABLE) || hasProp(c, Property.IMMOVABLE)) return;
+		if (hasProp(this, Property.IMMOVABLE) || hasProp(c, Property.IMMOVABLE)){
+			return true;
+		}
 
 		//warp instantly with allies in this case
 		if (c == hero && hero.hasTalent(Talent.ALLY_WARP)){
 			PathFinder.buildDistanceMap(c.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
-			if (PathFinder.distance[pos] == Integer.MAX_VALUE) return;
+			if (PathFinder.distance[pos] == Integer.MAX_VALUE) return true;
 			pos = newPos;
 			c.pos = oldPos;
 			ScrollOfTeleportation.appear(this, newPos);
 			ScrollOfTeleportation.appear(c, oldPos);
 			Dungeon.observe();
 			GameScene.updateFog();
-			return;
+			return true;
 		}
 
 		//can't swap places if one char has restricted movement
 		if (paralysed > 0 || c.paralysed > 0 || rooted || c.rooted
 				|| buff(Vertigo.class) != null || c.buff(Vertigo.class) != null){
-			return;
+			return true;
 		}
 
 		c.pos = oldPos;
@@ -361,9 +360,9 @@ public abstract class Char extends Actor {
 			}
 
 			hero.justMoved = true;
-
 			hero.busy();
 		}
+		return true;
 	}
 	
 	protected boolean moveSprite( int from, int to ) {
