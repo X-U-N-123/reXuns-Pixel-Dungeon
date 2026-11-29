@@ -315,7 +315,7 @@ abstract public class MissileWeapon extends Weapon {
 					&& !defender.properties().contains(Char.Property.STATIC)) {
 				Buff.affect(defender, Roots.class, 1 + 2*Dungeon.hero.pointsInTalent(Talent.IVY_BIND));
 				Sample.INSTANCE.play(Assets.Sounds.PLANT);
-				Buff.affect(attacker, SpiritBow.IvybindCooldown.class, 40);
+				Buff.affect(attacker, SpiritBow.IvybindCooldown.class, 50);
 			}
 			int points = ((Hero) attacker).pointsInTalent(Talent.BALLISTICA_CALC) - 1;
 			if (points > 0 && attacker.buff(Bomb.BallisticaCalcTracker.class) != null)
@@ -415,7 +415,7 @@ abstract public class MissileWeapon extends Weapon {
 	
 	@Override
 	public float castDelay(Char user, int cell) {
-		if (Actor.findChar(cell) != null && Actor.findChar(cell) != user){
+		if (Actor.findChar(cell) != null){
 			return delayFactor( user );
 		} else {
 			return super.castDelay(user, cell);

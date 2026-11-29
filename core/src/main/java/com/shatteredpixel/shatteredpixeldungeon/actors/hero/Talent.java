@@ -342,7 +342,7 @@ public enum Talent {
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0.15f, 0.2f, 0.5f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 40); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
 	}
 	public static class LethalMomentumTracker extends FlavourBuff{}
 	public static class StrikingWaveTracker extends FlavourBuff{}

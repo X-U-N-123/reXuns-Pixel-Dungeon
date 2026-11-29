@@ -200,7 +200,7 @@ public class SpiritBow extends Weapon {
 			&& !defender.isFlying()
             && !defender.properties().contains(Char.Property.IMMOVABLE) && !defender.properties().contains(Char.Property.STATIC)) {
 			Buff.affect(defender, Roots.class, 1 + 2*Dungeon.hero.pointsInTalent(Talent.IVY_BIND));
-			Buff.affect(attacker, IvybindCooldown.class, 40);
+			Buff.affect(attacker, IvybindCooldown.class, 50);
 		}
 
 		if ((Dungeon.level.map[attacker.pos] == Terrain.FURROWED_GRASS || Dungeon.level.map[attacker.pos] ==Terrain.HIGH_GRASS)
@@ -600,7 +600,7 @@ public class SpiritBow extends Weapon {
 	public static class IvybindCooldown extends FlavourBuff {
 		public int icon() { return BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0f, 0.5f, 0.25f); }
-		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / 40, 1); }
+		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / 50, 1); }
 	}
 
 	public static class ResonanceFetchCooldown extends FlavourBuff {

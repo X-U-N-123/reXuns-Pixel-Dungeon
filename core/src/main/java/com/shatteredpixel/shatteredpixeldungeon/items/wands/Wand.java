@@ -1038,7 +1038,7 @@ public abstract class Wand extends Item {
 			Sample.INSTANCE.play( Assets.Sounds.CHARGEUP );
 			ScrollOfRecharging.charge(curUser);
 			SpellSprite.show(curUser, SpellSprite.CHARGE);
-			Buff.affect(curUser, ReservedenergyCooldown.class, 110 - 30f*(curUser.pointsInTalent(Talent.RESERVED_ENERGY)));
+			Buff.affect(curUser, ReservedenergyCooldown.class, 133 - 33f*(curUser.pointsInTalent(Talent.RESERVED_ENERGY)));
 		}
 
 		if (cursed){
@@ -1199,7 +1199,7 @@ public abstract class Wand extends Item {
 	public static class ReservedenergyCooldown extends FlavourBuff {
 		public int icon() { return BuffIndicator.RECHARGING; }
 		public void tintIcon(Image icon) { icon.hardlight(1f, 1f, 0.7f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 80); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 100); }
 	}
 	public static class MysticalSwitchTracker extends Buff {}
 

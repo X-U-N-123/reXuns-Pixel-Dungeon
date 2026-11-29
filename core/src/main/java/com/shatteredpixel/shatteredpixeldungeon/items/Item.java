@@ -750,7 +750,7 @@ public class Item implements Bundlable {
 								&& !enemy.isImmune(Blindness.class)){
 							Sample.INSTANCE.play(Assets.Sounds.HIT);
 							Buff.affect(enemy, Blindness.class, 1 + 2f * curUser.pointsInTalent(Talent.IMPROVISED_PROJECTILES));
-							Buff.affect(curUser, Talent.ImprovisedProjectileCooldown.class, 40f);
+							Buff.affect(curUser, Talent.ImprovisedProjectileCooldown.class, 50);
 						}
 					}
 
