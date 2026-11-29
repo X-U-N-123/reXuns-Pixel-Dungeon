@@ -54,6 +54,8 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+
 public class WandOfWarding extends Wand {
 
 	{
@@ -185,19 +187,27 @@ public class WandOfWarding extends Wand {
 	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
 		int level = Math.max( 0, staff.buffedLvl() );
 
-		// lvl 0 - 20%
-		// lvl 1 - 33%
-		// lvl 2 - 43%
-		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(attacker);
+		// lvl 0 - 33%
+		// lvl 1 - 50%
+		// lvl 2 - 60%
+		float procChance = (level+1f)/(level+3f) * procChanceMultiplier(attacker);
 		if (Random.Float() < procChance) {
 
 			float powerMulti = Math.max(1f, procChance);
 
-			for (Char ch : Actor.chars()){
-				if (ch instanceof Ward){
-					((Ward) ch).wandHeal(staff.buffedLvl(), powerMulti);
-					ch.sprite.emitter().burst(MagicMissile.WardParticle.UP, ((Ward) ch).tier);
-				}
+			ArrayList<Ward> wards = new ArrayList<>();
+
+			for (Char ch : Actor.chars())
+				if (ch instanceof Ward && ((Ward) ch).tier >= 4
+						&& Dungeon.level.distance(ch.pos, attacker.pos) <= 2*powerMulti*(3 + ((Ward)ch).tier))
+					wards.add((Ward) ch);
+
+			Ward w = Random.element(wards);
+			if (w != null){
+				Char enemy = w.enemy();
+				w.aggro(defender);
+				w.doAttack(defender);
+				if (enemy != null) w.aggro(enemy);
 			}
 		}
 	}

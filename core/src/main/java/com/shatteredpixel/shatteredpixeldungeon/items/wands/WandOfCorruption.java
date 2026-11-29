@@ -67,6 +67,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Swarm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -94,12 +95,10 @@ public class WandOfCorruption extends Wand {
 		MINOR_DEBUFFS.put(Weakness.class,       2f);
 		MINOR_DEBUFFS.put(Vulnerable.class,     2f);
 		MINOR_DEBUFFS.put(BrokenArmor.class,    2f);
+		MINOR_DEBUFFS.put(Daze.class,           1f);
 		MINOR_DEBUFFS.put(Cripple.class,        1f);
-		MINOR_DEBUFFS.put(Roots.class,          1f);
-		MINOR_DEBUFFS.put(Blindness.class,      1f);
-		MINOR_DEBUFFS.put(Terror.class,         1f);
+		MINOR_DEBUFFS.put(Vertigo.class,        1f);
 
-		MINOR_DEBUFFS.put(Vertigo.class,        0f);
 		MINOR_DEBUFFS.put(Chill.class,          0f);
 		MINOR_DEBUFFS.put(Ooze.class,           0f);
 		MINOR_DEBUFFS.put(Drowsy.class,         0f);
@@ -111,11 +110,13 @@ public class WandOfCorruption extends Wand {
 	private static final float MAJOR_DEBUFF_WEAKEN = 1/2f;
 	private static final HashMap<Class<? extends Buff>, Float> MAJOR_DEBUFFS = new HashMap<>();
 	static{
-		MAJOR_DEBUFFS.put(Amok.class,           3f);
 		MAJOR_DEBUFFS.put(Slow.class,           2f);
-		MAJOR_DEBUFFS.put(Daze.class,           2f);
+		MINOR_DEBUFFS.put(Blindness.class,      2f);
+		MINOR_DEBUFFS.put(Roots.class,          1f);
 		MAJOR_DEBUFFS.put(Paralysis.class,      1f);
+		MINOR_DEBUFFS.put(Terror.class,         1f);
 
+		MAJOR_DEBUFFS.put(Amok.class,           0f);
 		MAJOR_DEBUFFS.put(Dread.class,          0f);
 		MAJOR_DEBUFFS.put(Hex.class,            0f);
 		MAJOR_DEBUFFS.put(Charm.class,          0f);
@@ -180,8 +181,8 @@ public class WandOfCorruption extends Wand {
 				corruptEnemy( enemy );
 			} else {
 				float debuffChance = corruptingPower / enemyResist;
-				if (enemy.buff(Vertigo.class) == null && !enemy.isImmune(Vertigo.class)){
-					Buff.append(enemy, Vertigo.class, 6 + buffedLvl() * 3);
+				if (enemy.buff(Amok.class) == null && !enemy.isImmune(Amok.class)){
+					Buff.append(enemy, Amok.class, 6 + buffedLvl() * 3);
 				} else if (Random.Float() < debuffChance){
 					debuffEnemy( enemy, MAJOR_DEBUFFS);
 				} else {
@@ -242,17 +243,19 @@ public class WandOfCorruption extends Wand {
 
 	@Override
 	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		int level = Math.max( 0, buffedLvl() );
+		float extension = (0.4f + 0.2f * Math.max( 0, buffedLvl() )) * procChanceMultiplier(attacker);
+		for (Buff b : defender.buffs()){
+			if (b.type != Buff.buffType.NEGATIVE) continue;
 
-		// lvl 0 - 16%
-		// lvl 1 - 28.5%
-		// lvl 2 - 37.5%
-		float procChance = (level+1f)/(level+6f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.max(1f, procChance);
-
-			Buff.prolong( defender, Amok.class, Math.round((4+level*2) * powerMulti));
+			//this might need a nerf of aggression vs bosses. (perhaps nerf the extension?)
+			if (b instanceof FlavourBuff)       Buff.affect(defender, (Class<?extends FlavourBuff>)b.getClass(), extension);
+			else if (b instanceof Bleeding)     ((Bleeding) b).extend( extension );
+			else if (b instanceof Burning)      ((Burning) b).extend( extension );
+			else if (b instanceof Corrosion)    ((Corrosion) b).extend( extension );
+			else if (b instanceof Dread)        ((Dread) b).extend( extension );
+			else if (b instanceof Ooze)         ((Ooze) b).extend( extension );
+			else if (b instanceof Poison)       ((Poison) b).extend( extension );
+			else if (b instanceof Viscosity.DeferedDamage)  ((Viscosity.DeferedDamage) b).extend( extension );
 		}
 	}
 
