@@ -42,8 +42,6 @@ public class Statistics {
 	//some uninteresting things
 	public static int enlighteningDrunk;
 	public static int elixirManaDrunk;
-	public static int conRechargeUsed;
-	public static int conEnergyUsed;
 	public static boolean deviceGot;
 	public static int wellWaterDug;
 	public static int intuitionIdentify;
@@ -107,8 +105,6 @@ public class Statistics {
 		deviceGot       = false;
 		wellWaterDug    = 0;
 		elixirManaDrunk = 0;
-		conRechargeUsed = 0;
-		conEnergyUsed   = 0;
 		intuitionIdentify = 0;
 		counterfeit = 0;
 
@@ -215,8 +211,6 @@ public class Statistics {
 
 		bundle.put( ENLIGHTENING, enlighteningDrunk);
 		bundle.put( MANA, elixirManaDrunk);
-		bundle.put( CONRECHARGE, conRechargeUsed );
-		bundle.put( CONENERGY, conEnergyUsed );
 		bundle.put( DEVICEGOT, deviceGot);
 		bundle.put( WELLDUG, wellWaterDug);
 		bundle.put( INTUITON, intuitionIdentify);
@@ -274,8 +268,6 @@ public class Statistics {
 
 		enlighteningDrunk= bundle.getInt( ENLIGHTENING );
 		elixirManaDrunk = bundle.getInt( MANA );
-		conRechargeUsed = bundle.getInt( CONRECHARGE );
-		conEnergyUsed = bundle.getInt( CONENERGY );
 		deviceGot   = bundle.getBoolean( DEVICEGOT );
 		wellWaterDug    = bundle.getInt(WELLDUG);
 		intuitionIdentify = bundle.getInt(INTUITON);

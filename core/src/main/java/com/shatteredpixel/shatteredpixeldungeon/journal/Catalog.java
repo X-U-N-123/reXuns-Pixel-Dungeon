@@ -134,8 +134,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfMimic;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Alchemize;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.BeaconOfReturning;
-import com.shatteredpixel.shatteredpixeldungeon.items.spells.ConstantEnergy;
-import com.shatteredpixel.shatteredpixeldungeon.items.spells.ConstantRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Corrosion;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.CorruptionSpell;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.CurseInfusion;
@@ -163,7 +161,6 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 
@@ -305,8 +302,7 @@ public enum Catalog {
 
 		SPELLS.addItems(WildEnergy.class, SummonWraith.class, TelekineticGrab.class, PokeBall.class, MagicBan.class, Watchtower.class, PhaseShift.class,
 				CurseInfusion.class, Recycle.class, Uptier.class, MagicalTran.class, MagicalInfusion.class, Alchemize.class,
-				ReclaimTrap.class, Support.class, CorruptionSpell.class, Corrosion.class, SummonElemental.class,
-				ConstantRecharge.class, ConstantEnergy.class, BeaconOfReturning.class, Scout.class, UnstableSpell.class);
+				ReclaimTrap.class, Support.class, CorruptionSpell.class, Corrosion.class, SummonElemental.class, BeaconOfReturning.class, Scout.class, UnstableSpell.class);
 
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, SkeletonKey.class,

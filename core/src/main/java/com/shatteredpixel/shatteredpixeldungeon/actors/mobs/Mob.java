@@ -77,6 +77,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.JusticeStrike
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Stasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DwarfCleric;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Surprise;
@@ -1203,11 +1204,10 @@ public abstract class Mob extends Char {
 
 			rollToDropLoot();
 
-			if (cause == hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
-				if (hero.hasTalent(Talent.LETHAL_MOMENTUM)
-						&& Random.Float() < 0.34f + 0.33f * hero.pointsInTalent(Talent.LETHAL_MOMENTUM)){
+			if (cause instanceof Hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
+				if (hero.hasTalent(Talent.LETHAL_MOMENTUM))
 					Buff.affect(hero, Talent.LethalMomentumTracker.class, 0f);
-				}
+
 				if (hero.heroClass != HeroClass.DUELIST
 						&& hero.hasTalent(Talent.LETHAL_HASTE)
 						&& hero.buff(Talent.LethalHasteCooldown.class) == null){
@@ -1215,11 +1215,11 @@ public abstract class Mob extends Char {
 					Buff.affect(hero, GreaterHaste.class).set(2 + 2*hero.pointsInTalent(Talent.LETHAL_HASTE));
 				}
 			}
+			if (cause instanceof MirrorImage && hero.hasTalent(Talent.DIFFUSED_IMAGE))
+				Buff.affect(hero, MeleeWeapon.Charger.class).gainCharge(0.1f * hero.pointsInTalent(Talent.DIFFUSED_IMAGE));
 
-			if (hero.pointsInTalent(Talent.CORPSE_DECAY) >= 2){
+			if (hero.pointsInTalent(Talent.CORPSE_DECAY) >= 2 && Dungeon.level.heroFOV[pos])
 				GameScene.add( Blob.seed( pos, 8 * hero.pointsInTalent(Talent.CORPSE_DECAY), StenchGas.class ) );
-			}
-
 		}
 
 		if (hero.isAlive() && !Dungeon.level.heroFOV[pos]) {

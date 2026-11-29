@@ -495,7 +495,7 @@ public class SpiritBow extends Weapon {
 				if (enemy == null){
 					if (user.buff(Talent.LethalMomentumTracker.class) != null){
 						user.buff(Talent.LethalMomentumTracker.class).detach();
-						user.next();
+						user.spendAndNext(castDelay(user, cell) * (2 - user.pointsInTalent(Talent.LETHAL_MOMENTUM))/3f);
 					} else {
 						user.spendAndNext(castDelay(user, cell));
 					}
@@ -550,7 +550,7 @@ public class SpiritBow extends Weapon {
 										} else {
 											if (user.buff(Talent.LethalMomentumTracker.class) != null){
 												user.buff(Talent.LethalMomentumTracker.class).detach();
-												user.next();
+												user.spendAndNext(castDelay(user, cell) * (2 - user.pointsInTalent(Talent.LETHAL_MOMENTUM))/3f);
 											} else {
 												user.spendAndNext(castDelay(user, cell));
 											}

@@ -754,23 +754,22 @@ public class Item implements Bundlable {
 						}
 					}
 
+					float multi = 1f;
+					if (user.subClass == HeroSubClass.SCOUT && i instanceof SpiritBow.SpiritArrow) {
+						multi = Dungeon.level.distance(enemy.pos, user.pos)
+								/(Dungeon.level.distance(enemy.pos, user.pos) + 0.5f + user.pointsInTalent(Talent.PIONEERING_SPIRIT)/3f );
+					}
 					if (user.buff(Talent.LethalMomentumTracker.class) != null){
 						user.buff(Talent.LethalMomentumTracker.class).detach();
-						user.next();
-					} else {
-						float multi = 1f;
-						if (user.subClass == HeroSubClass.SCOUT && i instanceof SpiritBow.SpiritArrow) {
-							multi = Dungeon.level.distance(enemy.pos, user.pos)
-									/(Dungeon.level.distance(enemy.pos, user.pos) + 0.5f + user.pointsInTalent(Talent.PIONEERING_SPIRIT)/3f );
-						}
-
-						user.spendAndNext(delay * multi);
-						if (curUser.hasTalent(Talent.BALLISTICA_CALC)
-								&& Item.this instanceof Bomb && ((Bomb) Item.this).grenadierThrown()) {
-							Buff.prolong(curUser, Bomb.BallisticaCalcTracker.class, curUser.cooldown());
-						}
+						multi *= (2 - user.pointsInTalent(Talent.LETHAL_MOMENTUM))/3f;
 					}
-				});
+
+					user.spendAndNext(delay * multi);
+					if (curUser.hasTalent(Talent.BALLISTICA_CALC)
+							&& Item.this instanceof Bomb && ((Bomb) Item.this).grenadierThrown()) {
+						Buff.prolong(curUser, Bomb.BallisticaCalcTracker.class, curUser.cooldown());
+					}
+					});
 		} else {
 			((MissileSprite) user.sprite.parent.recycle(MissileSprite.class)).
 					reset(user.sprite,

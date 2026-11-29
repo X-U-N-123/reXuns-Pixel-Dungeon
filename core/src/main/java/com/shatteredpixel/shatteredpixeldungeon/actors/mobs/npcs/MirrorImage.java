@@ -31,7 +31,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Phantom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -95,8 +94,6 @@ public class MirrorImage extends NPC {
 	public void die(Object cause) {
 		super.die(cause);
 		if (hero.subClass == HeroSubClass.PHANTOM) Dungeon.observe();
-		if (hero.hasTalent(Talent.DIFFUSED_IMAGE))
-			hero.buff(Phantom.class).reduceCD(1 + 3 * hero.pointsInTalent(Talent.DIFFUSED_IMAGE));
 	}
 	
 	private static final String HEROID	= "hero_id";

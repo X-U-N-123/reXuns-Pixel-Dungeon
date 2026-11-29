@@ -991,12 +991,13 @@ public class Hero extends Char {
 	}
 	
 	public float attackDelay() {
-		if (buff(Talent.LethalMomentumTracker.class) != null){
-			buff(Talent.LethalMomentumTracker.class).detach();
-			return 0;
-		}
 
 		float delay = 1f;
+
+		if (buff(Talent.LethalMomentumTracker.class) != null){
+			buff(Talent.LethalMomentumTracker.class).detach();
+			delay *= (2 - pointsInTalent(Talent.LETHAL_MOMENTUM))/3f;
+		}
 
 		if (buff(Adrenaline.class) != null){
 			delay /= 1.5f;
