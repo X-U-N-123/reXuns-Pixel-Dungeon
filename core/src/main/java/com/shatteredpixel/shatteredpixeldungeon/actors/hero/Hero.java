@@ -98,6 +98,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.MimicForm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Smite;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.tampers.ACCTamper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
@@ -139,7 +140,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.UDisk;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
@@ -266,9 +266,6 @@ public class Hero extends Char {
 	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
 	public Talent corroLostTalent = null;
 
-	private int attackSkill = 10;
-	private int defenseSkill = 5;
-
 	public boolean ready = false;
 	public boolean damageInterrupt = true;
 	public HeroAction curAction = null;
@@ -288,8 +285,6 @@ public class Hero extends Char {
 	public int lvl = 1;
 	public int fakeLvl = 0;
 	public int exp = 0;
-	
-	public int HTBoost = 0;
 	
 	private ArrayList<Mob> visibleEnemies;
 
@@ -311,7 +306,7 @@ public class Hero extends Char {
 	public void updateHT( boolean boostHP ){
 		int curHT = HT;
 		
-		HT = 20 + 5*(lvl+fakeLvl-1) + HTBoost;
+		HT = 15 + 5*(lvl+fakeLvl);
 		float multiplier = RingOfMight.HTMultiplier(this);
 		HT = Math.round(multiplier * HT);
 		
@@ -352,14 +347,10 @@ public class Hero extends Char {
 	private static final String CLASS       = "class";
 	private static final String SUBCLASS    = "subClass";
 	private static final String ABILITY     = "armorAbility";
-
-	private static final String ATTACK		= "attackSkill";
-	private static final String DEFENSE		= "defenseSkill";
 	private static final String STRENGTH	= "STR";
 	private static final String LEVEL		= "lvl";
 	private static final String FAKELEVEL	= "fakeLvl";
 	private static final String EXPERIENCE	= "exp";
-	private static final String HTBOOST     = "htboost";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -371,16 +362,11 @@ public class Hero extends Char {
 		bundle.put( ABILITY, armorAbility );
 		Talent.storeTalentsInBundle( bundle, this );
 		
-		bundle.put( ATTACK, attackSkill );
-		bundle.put( DEFENSE, defenseSkill );
-		
 		bundle.put( STRENGTH, STR );
 		
 		bundle.put( LEVEL, lvl );
 		bundle.put( FAKELEVEL, fakeLvl );
 		bundle.put( EXPERIENCE, exp );
-		
-		bundle.put( HTBOOST, HTBoost );
 
 		belongings.storeInBundle( bundle );
 	}
@@ -392,17 +378,12 @@ public class Hero extends Char {
 		fakeLvl = bundle.getInt( FAKELEVEL );
 		exp = bundle.getInt( EXPERIENCE );
 
-		HTBoost = bundle.getInt(HTBOOST);
-
 		super.restoreFromBundle( bundle );
 
 		heroClass = bundle.getEnum( CLASS, HeroClass.class );
 		subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
 		armorAbility = (ArmorAbility)bundle.get( ABILITY );
 		Talent.restoreTalentsFromBundle( bundle, this );
-		
-		attackSkill = bundle.getInt( ATTACK );
-		defenseSkill = bundle.getInt( DEFENSE );
 		
 		STR = bundle.getInt( STRENGTH );
 
@@ -683,10 +664,10 @@ public class Hero extends Char {
 			accuracy *= 1 + Dungeon.gold / (lvl * 100f * (5 - pointsInTalent(Talent.DEALING_DISSIDENTS)));
 		}
 
-		float skill = attackSkill;
+		float skill = baseAttackSkill();
 
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0]))
-			if (m.buff(UDisk.ACCModifyTracker.class) != null) skill *= 1.6f;
+			if (m.buff(ACCTamper.ACCModifyTracker.class) != null) skill *= 1.6f;
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return (int)(skill * accuracy * wep.accuracyFactor( this, target ));
@@ -695,12 +676,8 @@ public class Hero extends Char {
 		}
 	}
 
-	public void incAttackSkill(int amount){
-		attackSkill += amount;
-	}
-
 	public int baseAttackSkill(){
-		return attackSkill;
+		return 9 + lvl + fakeLvl;
 	}
 
 	@Override
@@ -719,7 +696,7 @@ public class Hero extends Char {
 
 		if (paralysed > 0) return 0;
 
-		float evasion = defenseSkill;
+		float evasion = baseDefenseSkill();
 
 		SoulHandle handle = buff(SoulHandle.class);
 		if (handle != null) evasion += Math.max(0, handle.extraSoul());
@@ -765,12 +742,8 @@ public class Hero extends Char {
 		return Math.round(evasion);
 	}
 
-	public void incDefenseSkill(int amount){
-		defenseSkill += amount;
-	}
-
 	public int baseDefenseSkill(){
-		return defenseSkill;
+		return 4 + lvl + fakeLvl;
 	}
 
 	@Override
@@ -2508,8 +2481,6 @@ public class Hero extends Char {
 				}
 
 				updateHT( true );
-				attackSkill++;
-				defenseSkill++;
 
 			} else {
 				Buff.prolong(this, Bless.class, 100f);

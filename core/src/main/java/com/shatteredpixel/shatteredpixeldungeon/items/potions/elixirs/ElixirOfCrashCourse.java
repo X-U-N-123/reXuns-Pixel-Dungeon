@@ -62,8 +62,6 @@ public class ElixirOfCrashCourse extends Elixir {
 
         hero.fakeLvl ++;
         hero.updateHT(false);
-        hero.incAttackSkill(1);
-        hero.incDefenseSkill(1);
     }
 
 	@Override

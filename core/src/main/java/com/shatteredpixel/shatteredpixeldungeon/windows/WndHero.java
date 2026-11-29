@@ -389,6 +389,7 @@ public class WndHero extends WndTabbed {
 				statSlot(Messages.get(this, "mob_offset"), Dungeon.mobOffset);
 				statSlot(Messages.get(this, "item_offset"), Dungeon.itemOffset);
 				statSlot(Messages.get(this, "grow_rate"), Dungeon.growRate);
+				statSlot(Messages.get(this, "feeling_chance"), Dungeon.feelingChance);
 			} else {
 				RenderedTextBlock txt = PixelScene.renderTextBlock( Messages.get(this, "no_customize"), 8 );
 				txt.setPos(0, pos + (6 - txt.height())/2);
