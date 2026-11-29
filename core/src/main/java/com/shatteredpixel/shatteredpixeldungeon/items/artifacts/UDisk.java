@@ -21,35 +21,29 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
-import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.UnRealTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
-import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.tampers.Tamper;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
+import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.watabou.noosa.Image;
-import com.watabou.noosa.audio.Sample;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndTamper;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 
@@ -65,30 +59,24 @@ public class UDisk extends Artifact {
 		partialCharge = 0;
 		chargeCap = Math.min(level()+3, 10);
 
-		defaultAction = AC_HP;
+		defaultAction = AC_MODIFY;
 		usesTargeting = true;
 
 		unique = true;
 		bones = false;
 	}
 
-	public static final String AC_HP = "HP";
-	public static final String AC_SPD = "SPD";
-	public static final String AC_ACC = "ACC";
-	public static final String AC_VISION = "VISION";
+	public static final String AC_MODIFY = "modify";
+	public static final String AC_WARP = "warp";
 
 	@Override
 	public ArrayList<String> actions(Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		if ((isEquipped( hero ) /*|| hero.hasTalent(Talent.LIGHT_CLOAK)*/)
 				&& (!cursed ||  hero.pointsInTalent(Talent.CURSED_POWER) >= 3)
-				&& hero.buff(MagicImmune.class) == null
-				&& charge > 0) {
-			actions.add(AC_HP);
-			actions.add(AC_SPD);
-			actions.add(AC_ACC);
-			actions.add(AC_VISION);
-		}
+				&& hero.buff(MagicImmune.class) == null)
+			actions.add(AC_MODIFY);
+
 		return actions;
 	}
 
@@ -99,14 +87,14 @@ public class UDisk extends Artifact {
 
 		if (hero.buff(MagicImmune.class) != null) return;
 
-		if (action.equals(AC_HP) || action.equals(AC_SPD) || action.equals(AC_ACC) || action.equals(AC_VISION)) {
+		if (action.equals(AC_MODIFY)) {
 
 			if (!isEquipped(hero) /*&& !hero.hasTalent(Talent.LIGHT_CLOAK)*/) GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (cursed)       GLog.i( Messages.get(this, "cursed") );
+			else if (cursed && hero.pointsInTalent(Talent.CURSED_POWER) < 3) GLog.i( Messages.get(this, "cursed") );
 			else if (charge <= 0)  GLog.i( Messages.get(this, "no_charge") );
 			else {
-				defaultAction = action;
-				GameScene.selectCell(modifier);
+				WndTamper.info = false;
+				GameScene.show(new WndTamper(this, hero));
 			}
 		}
 	}
@@ -133,6 +121,11 @@ public class UDisk extends Artifact {
 			}
 			updateQuickslot();
 		}
+	}
+
+	public void spendCharge(){
+		charge--;
+		onChargesCost(curUser);
 	}
 
 	@Override
@@ -164,7 +157,55 @@ public class UDisk extends Artifact {
 		}
 	}
 
-	public class DiskRecharge extends ArtifactBuff{
+	public boolean canCast(Hero hero, Tamper tamper) {
+		return charge > 0 && tamper.canCast(hero);
+	}
+
+	private Tamper quickTamper = null;
+
+	public void setQuickTamper(Tamper tamper){
+		if (quickTamper == tamper){
+			quickTamper = null; //re-assigning the same tamper clears the quick tamper
+			if (passiveBuff != null){
+				ActionIndicator.clearAction((ActionIndicator.Action) passiveBuff);
+			}
+		} else {
+			quickTamper = tamper;
+			if (passiveBuff != null){
+				ActionIndicator.setAction((ActionIndicator.Action) passiveBuff);
+			}
+		}
+	}
+
+	private static final String QUICK_CLS = "quick_cls";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		if (quickTamper != null) bundle.put(QUICK_CLS, quickTamper.getClass());
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		if (bundle.contains(QUICK_CLS)){
+			Class quickCls = bundle.getClass(QUICK_CLS);
+			for (Class<? extends Tamper> tamper : Tamper.getAllTampers())
+				if (tamper == quickCls) quickTamper = Reflection.newInstance(tamper);
+		}
+	}
+
+	public class DiskRecharge extends ArtifactBuff implements ActionIndicator.Action {
+
+		@Override
+		public boolean attachTo(Char target) {
+			if (super.attachTo(target)) {
+				if (quickTamper != null) ActionIndicator.setAction(this);
+				return true;
+			} else {
+				return false;
+			}
+		}
 
 		@Override
 		public boolean act() {
@@ -172,12 +213,9 @@ public class UDisk extends Artifact {
 				if (Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 7*(level() - 7)/5f;
-					float turnsToCharge = (50 - missing);
+					float turnsToCharge = (45 - missing);
 					turnsToCharge /= RingOfEnergy.artifactChargeMultiplier(target, this);
-					/*if (Dungeon.hero.hasTalent(Talent.EMERGENCY_CHARGE)){
-						turnsToCharge /= 1f + ((float)Dungeon.hero.HP / Dungeon.hero.HT)
-								* Dungeon.hero.pointsInTalent(Talent.EMERGENCY_CHARGE) * 0.12f;
-					}*/
+
 					float chargeToGain = (1f / turnsToCharge);
 					/*if (!isEquipped(Dungeon.hero))
 						chargeToGain *= Dungeon.hero.pointsInTalent(Talent.LIGHT_CLOAK)/4f;*/
@@ -199,87 +237,49 @@ public class UDisk extends Artifact {
 			spend( TICK );
 			return true;
 		}
-	}
 
-	public CellSelector.Listener modifier = new CellSelector.Listener() {
 		@Override
-		public void onSelect(Integer cell) {
-			if (cell == null || !Dungeon.level.heroFOV[cell]) return;
-			Char target = Actor.findChar(cell);
-			if (target == null){
-				GLog.w(Messages.get(this, "no_target"));
-				return;
-			}
-			if (target.alignment == Char.Alignment.ALLY){
-				GLog.w(Messages.get(this, "invalid_target"));
-				return;
-			}
+		public String actionName() {
+			return quickTamper.name();
+		}
 
-			switch (defaultAction){
-				case AC_HP:
-					int toHeal = (int)Math.ceil(curUser.HT / 10f);
-					Buff.affect(target, UnRealTracker.class).damage = toHeal;
-					target.damage(toHeal, this);
-					toHeal = Math.min(toHeal, curUser.HT - curUser.HP);
-					if (toHeal > 0){
-						curUser.HP += toHeal;
-						curUser.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(toHeal), FloatingText.HEALING);
+		@Override
+		public int actionIcon() {
+			return quickTamper.icon() + HeroIcon.TAMPER_OFFSET;
+		}
+
+		@Override
+		public int indicatorColor() {
+			return 0x320170;
+		}
+
+		@Override
+		public void doAction() {
+			if (!canCast(((Hero)target), quickTamper)){
+				GLog.w(Messages.get(UDisk.class, "no_tamper"));
+				return;
+			}
+			GameScene.selectCell(new CellSelector.Listener() {
+				@Override
+				public void onSelect(Integer cell) {
+					if (cell == null) return;
+					Char ch = Actor.findChar(cell);
+					if (!(ch instanceof Mob)){
+						Messages.get(UDisk.class, "no_target");
+						return;
 					}
-					break;
-				case AC_SPD:
-					Buff.affect(curUser, Haste.class, 5.67f);
-					Buff.affect(target, Cripple.class, 5.5f);
+					quickTamper.affect(UDisk.this, ((Hero)target), (Mob) ch);
+				}
 
-					SpellSprite.show(curUser, SpellSprite.HASTE, 1, 1, 0);
-					break;
-				case AC_ACC:
-					Buff.affect(target, ACCModifyTracker.class, ACCModifyTracker.DURATION);
-					break;
-				case AC_VISION:
-					Buff.affect(target, Blindness.class, 5);
-					Buff.affect(curUser, MagicalSight.class, 5);
-					Dungeon.observe();
-					break;
+				@Override
+				public String prompt() {
+					return Messages.get(UDisk.class, "prompt");
+				}
+			});
+			if (Dungeon.quickslot.contains(UDisk.this)){
+				//disk.targetingSpell = tamper;
+				QuickSlotButton.useTargeting(Dungeon.quickslot.getSlot(UDisk.this));
 			}
-			charge --;
-
-			curUser.sprite.operate(cell);
-			Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
-			curUser.spendAndNext(1);
-
-			onChargesCost(curUser);
-			Talent.onArtifactUsed(Dungeon.hero);
-			Artifact.artifactProc(target, level(), 1);
-		}
-
-		@Override
-		public String prompt() {
-			return Messages.get(this, "modify", Messages.get(UDisk.class, "ac_" + defaultAction));
-		}
-	};
-
-	public static class ACCModifyTracker extends FlavourBuff {
-
-		{
-			type = buffType.NEGATIVE;
-			announced = true;
-		}
-
-		public static final int DURATION = 5;
-
-		@Override
-		public int icon() {
-			return BuffIndicator.INVERT_MARK;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(0.8f, 0.4f, 0.4f);
-		}
-
-		@Override
-		public float iconFadePercent() {
-			return Math.max(0, (DURATION - visualcooldown()) / DURATION);
 		}
 	}
 }
