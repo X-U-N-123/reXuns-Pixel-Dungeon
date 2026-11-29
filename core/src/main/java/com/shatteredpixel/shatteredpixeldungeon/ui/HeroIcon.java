@@ -115,7 +115,7 @@ public class HeroIcon extends Image {
 	public static final int HOLY_IMAGE      = 117;
 
 	//all cleric spells have a separate icon with no background for the action indicator
-	public static final int SPELL_ACTION_OFFSET      = 48;
+	public static final int SPELL_ACTION_OFFSET	= 48;
 
 	//action indicator visuals
 	public static final int BERSERK         = 176;
@@ -130,8 +130,16 @@ public class HeroIcon extends Image {
 	public static final int WHIRLPOOL       = 185;
 	public static final int ROCK            = 186;
     public static final int HYPNOSIS        = 187;
+
 	public static final int SOUL            = 189;
 	public static final int GOLD            = 191;
+
+	public static final int POS_TAMPER		= 192;
+	public static final int HP_TAMPER		= 193;
+	public static final int ACC_TAMPER		= 194;
+
+	//all tampers have a separate icon with no background for the action indicator
+	public static final int TAMPER_OFFSET	= 16;
 
 	public HeroIcon(HeroSubClass subCls){
 		super( Assets.Interfaces.HERO_ICONS );
@@ -165,4 +173,11 @@ public class HeroIcon extends Image {
 		frame(film.get(spell.icon()));
 	}
 
+	public HeroIcon(Tamper tamper){
+		super( Assets.Interfaces.HERO_ICONS );
+		if (film == null){
+			film = new TextureFilm(texture, SIZE, SIZE);
+		}
+		frame(film.get(tamper.icon()));
+	}
 }

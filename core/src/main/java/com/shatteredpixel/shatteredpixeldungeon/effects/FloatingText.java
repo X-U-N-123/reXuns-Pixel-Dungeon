@@ -111,11 +111,13 @@ public class FloatingText extends RenderedTextBlock {
 	//currency icons
 	public static int GOLD      = 23;
 	public static int ENERGY    = 24;
-	public static int PULSE     = 25;
-	public static int REALITY   = 26;
+
+	public static int PULSE		= 25;
+	public static int REALITY	= 26;
 	public static int INVULNERABLE= 27;
-	public static int TALENT    = 28;
-	public static int HEAT      = 29;
+	public static int TALENT	= 28;
+	public static int HEAT		= 29;
+	public static int WEAK		= 30;
 
 	//hit reason icons
 	public static int HIT_WEP   = 36;

@@ -111,11 +111,11 @@ public class Corrosion extends Spell {
         }
 
     }
+    public static Corrosion corrosion;
 
     public static class WndTalentForget extends Window {
 
         public static WndTalentForget INSTANCE;
-        public static Corrosion corrosion;
 
         public WndTalentForget(Corrosion c){
             super();

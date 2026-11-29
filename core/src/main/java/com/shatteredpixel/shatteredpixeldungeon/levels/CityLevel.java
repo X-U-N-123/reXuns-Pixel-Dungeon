@@ -182,7 +182,7 @@ public class CityLevel extends RegularLevel {
 							HeroClass.initDevItem();
 
 						hero.belongings.armor = new ClothArmor();
-						hero.belongings.armor.identify();
+						hero.belongings.armor.identify(false);
 						hero.updateHT( false );
 						CityLevel.super.activateTransition(hero, transition);
 					}

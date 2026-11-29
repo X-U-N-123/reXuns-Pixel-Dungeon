@@ -268,7 +268,7 @@ public class TalentButton extends Button {
 						}
 					}
 
-					Corrosion.WndTalentForget.corrosion.detach(Dungeon.hero.belongings.backpack);
+					Corrosion.corrosion.detach(Dungeon.hero.belongings.backpack);
 					Catalog.countUse(Corrosion.class);
 					Talent.onScrollUsed(Dungeon.hero, Dungeon.hero.pos, 2f, Corrosion.class);
 
@@ -277,6 +277,9 @@ public class TalentButton extends Button {
 					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.4f, 0.7f, 1.2f);
 					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.6f, 0.7f, 1.2f);
 					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.8f, 0.7f, 1.2f);
+
+					Dungeon.hero.STR --;
+					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.NEGATIVE, "1", FloatingText.WEAK);
 
 					if (Dungeon.hero.talentPointsAvailable(2) > 0){
 						StatusPane.talentBlink = 10f;

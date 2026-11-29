@@ -78,10 +78,12 @@ public class Bat extends Mob {
 			if (cause instanceof Statue) wep = ((Statue) cause).weapon();
 			if (cause instanceof DriedRose.GhostHero) wep = ((DriedRose.GhostHero) cause).weapon();
 			if (cause instanceof MissileTower) wep = ((MissileTower) cause).mis();
+			if (cause instanceof KindOfWeapon) wep = (KindOfWeapon) cause;
 
 			if (wep != null && ((Weapon) wep).enchantment == null) {
 				((Weapon) wep).enchant(new Vampiric());
-				Enchanting.show((Char) cause, wep);
+				if (cause instanceof Char) Enchanting.show((Char) cause, wep);
+				else Enchanting.show(Dungeon.hero, wep);
 			}
 		}
 		super.die(cause);
