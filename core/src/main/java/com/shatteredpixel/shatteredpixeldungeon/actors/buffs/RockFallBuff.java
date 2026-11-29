@@ -107,7 +107,7 @@ public class RockFallBuff extends Buff implements ActionIndicator.Action {
 
     @Override
     public boolean act() {
-        CD -= TICK;
+        if (Regeneration.regenOn()) CD -= TICK;
         spend(TICK);
         if (CD <= 0f) {
             CD = 0f;
@@ -158,7 +158,7 @@ public class RockFallBuff extends Buff implements ActionIndicator.Action {
             public void onSelect(Integer cell) {
                 if (cell == null) return;
 
-                if (Dungeon.level.losBlocking[cell] || !Dungeon.level.heroFOV[cell]){
+                if (!Dungeon.level.passable[cell] && !Dungeon.level.avoid[cell] || !Dungeon.level.heroFOV[cell]){
                     GLog.w(Messages.get(this, "invalid_pos"));
                     return;
                 }
