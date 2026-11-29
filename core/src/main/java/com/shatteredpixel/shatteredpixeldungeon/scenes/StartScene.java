@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -43,6 +44,7 @@ import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
 
 import java.util.ArrayList;
@@ -83,12 +85,15 @@ public class StartScene extends PixelScene {
 		);
 		align(title);
 		add(title);
+
 		
 		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
 		
 		int slotCount = Math.min(GamesInProgress.MAX_SLOTS, games.size()+1);
-		int slotGap = 10 - slotCount;
+		boolean split = PixelScene.landscape() && slotCount >= 6;
+		int slotGap = HeroClass.values().length - slotCount + (split ? 5 : 0);
 		int slotsHeight = slotCount*SLOT_HEIGHT + (slotCount-1)* slotGap;
+		if (split) slotsHeight /= 2;
 		slotsHeight += 14;
 
 		while (slotGap >= 2 && slotsHeight > (h-title.bottom()-2)){
@@ -98,18 +103,34 @@ public class StartScene extends PixelScene {
 		
 		float yPos = insets.top + (h - slotsHeight + title.bottom() + 2)/2f - 4;
 		yPos = Math.max(yPos, title.bottom()+2);
-		float slotLeft = insets.left + (w - SLOT_WIDTH) / 2f;
-		
-		for (GamesInProgress.Info game : games) {
-			SaveSlotButton existingGame = new SaveSlotButton();
-			existingGame.set(game.slot);
-			existingGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
-			yPos += SLOT_HEIGHT + slotGap;
-			align(existingGame);
-			add(existingGame);
-			
+		float slotLeft;
+
+		if (split){
+			float gapX = GameMath.gate(2, (w - 2 * SLOT_WIDTH) / 3f, 40);
+			slotLeft = insets.left + (w - gapX) / 2f - SLOT_WIDTH;
+			for (int i = 0; i < games.size();) {
+				SaveSlotButton existingGame = new SaveSlotButton();
+				existingGame.set(games.get(i).slot);
+				existingGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
+				yPos += SLOT_HEIGHT + slotGap;
+				align(existingGame);
+				add(existingGame);
+				if (i++ >= games.size()/2f - 1 && slotLeft < insets.left + (w - SLOT_WIDTH) / 2f){
+					slotLeft += SLOT_WIDTH + gapX;
+					yPos = Math.max(insets.top + (h - slotsHeight + title.bottom() + 2)/2f - 4, title.bottom()+2);
+				}
+			}
+		} else {
+			slotLeft = insets.left + (w - SLOT_WIDTH) / 2f;
+			for (GamesInProgress.Info game : games) {
+				SaveSlotButton existingGame = new SaveSlotButton();
+				existingGame.set(game.slot);
+				existingGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
+				yPos += SLOT_HEIGHT + slotGap;
+				align(existingGame);
+				add(existingGame);
+			}
 		}
-		
 		if (games.size() < GamesInProgress.MAX_SLOTS){
 			SaveSlotButton newGame = new SaveSlotButton();
 			newGame.set(GamesInProgress.firstEmpty());
