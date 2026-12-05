@@ -147,6 +147,7 @@ public class GamesInProgress {
 		info.seed = Dungeon.seed;
 		info.customSeed = Dungeon.customSeedText;
 		info.daily = Dungeon.daily;
+		info.customized = Dungeon.customize;
 		info.dailyReplay = Dungeon.dailyReplay;
 		
 		info.level = Dungeon.hero.lvl;
@@ -185,6 +186,7 @@ public class GamesInProgress {
 		public String customSeed;
 		public boolean daily;
 		public boolean dailyReplay;
+		public boolean customized;
 		public long lastPlayed;
 
 		public int level;

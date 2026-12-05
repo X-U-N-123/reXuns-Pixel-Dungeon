@@ -81,7 +81,7 @@ public enum Rankings {
 	public Record latestDailyReplay = null; //not stored, only meant to be temp
 	public LinkedHashMap<Long, Integer> dailyScoreHistory = new LinkedHashMap<>();
 
-	public void submit( boolean win, Object cause ) {
+	public void submit( boolean win, Class cause ) {
 		if (Dungeon.isChallenged(Challenges.X_U_NS_POWER)) return;
 
 		load();
@@ -109,7 +109,7 @@ public enum Rankings {
 		DateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
 		rec.date = format.format(new Date(Game.realTime));
 
-		rec.cause = cause instanceof Class ? (Class)cause : cause.getClass();
+		rec.cause = cause;
 		rec.win		= win;
 		rec.heroClass	= Dungeon.hero.heroClass;
 		rec.armorTier	= Dungeon.hero.tier();
@@ -121,13 +121,10 @@ public enum Rankings {
 			rec.depth = Statistics.highestAscent;
 			rec.ascending = true;
 		}
-		if (Dungeon.isChallenged(Challenges.X_U_NS_POWER)){
-			rec.score   = 0;
-		} else {
-			rec.score   = calculateScore();
-		}
+		rec.score   = calculateScore();
 		rec.customSeed  = Dungeon.customSeedText;
 		rec.daily       = Dungeon.daily;
+		rec.customized = Dungeon.customize;
 
 		Badges.validateHighScore( rec.score );
 		
@@ -169,11 +166,9 @@ public enum Rankings {
 			size = records.size();
 		}
 
-		if (rec.customSeed.isEmpty()) {
+		if (!rec.customized) {
 			totalNumber++;
-			if (win) {
-				wonNumber++;
-			}
+			if (win) wonNumber++;
 		}
 
 		Badges.validateGamesPlayed();
@@ -264,6 +259,7 @@ public enum Rankings {
 	public static final String CUSTOM_SEED	= "custom_seed";
 	public static final String DAILY	    = "daily";
 	public static final String DAILY_REPLAY	= "daily_replay";
+	public static final String CUSTOMIZE	= "customize";
 
 	public void saveGameData(Record rec){
 		if (Dungeon.hero == null){
@@ -336,6 +332,7 @@ public enum Rankings {
 		rec.gameData.put( CUSTOM_SEED, Dungeon.customSeedText );
 		rec.gameData.put( DAILY, Dungeon.daily );
 		rec.gameData.put( DAILY_REPLAY, Dungeon.dailyReplay );
+		rec.gameData.put( CUSTOMIZE, Dungeon.customize );
 	}
 
 	public void loadGameData(Record rec){
@@ -375,10 +372,11 @@ public enum Rankings {
 			Dungeon.customSeedText = rec.gameData.getString(CUSTOM_SEED);
 			Dungeon.daily = rec.gameData.getBoolean(DAILY);
 			Dungeon.dailyReplay = rec.gameData.getBoolean(DAILY_REPLAY);
+			Dungeon.customize = rec.gameData.getBoolean(CUSTOMIZE);
 		} else {
 			Dungeon.seed = -1;
 			Dungeon.customSeedText = "";
-			Dungeon.daily = Dungeon.dailyReplay = false;
+			Dungeon.daily = Dungeon.dailyReplay = Dungeon.customize = false;
 		}
 	}
 	
@@ -484,6 +482,7 @@ public enum Rankings {
 		private static final String ID      = "gameID";
 		private static final String SEED    = "custom_seed";
 		private static final String DAILY   = "daily";
+		private static final String CUSTOM  = "customize";
 
 		private static final String DATE    = "date";
 		private static final String VERSION = "version";
@@ -505,6 +504,8 @@ public enum Rankings {
 
 		public String customSeed;
 		public boolean daily;
+
+		public boolean customized;
 
 		public String date;
 		public String version;
@@ -542,6 +543,7 @@ public enum Rankings {
 			score	    = bundle.getInt( SCORE );
 			customSeed  = bundle.getString( SEED );
 			daily       = bundle.getBoolean( DAILY );
+			customized  = bundle.getBoolean( CUSTOM );
 
 			heroClass	= bundle.getEnum( CLASS, HeroClass.class );
 			armorTier	= bundle.getInt( TIER );
@@ -572,6 +574,7 @@ public enum Rankings {
 			bundle.put( SCORE, score );
 			bundle.put( SEED, customSeed );
 			bundle.put( DAILY, daily );
+			bundle.put( CUSTOM, customized);
 
 			bundle.put( CLASS, heroClass );
 			bundle.put( TIER, armorTier );

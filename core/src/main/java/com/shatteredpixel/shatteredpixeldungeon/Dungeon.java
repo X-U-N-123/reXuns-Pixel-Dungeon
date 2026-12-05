@@ -987,6 +987,7 @@ public class Dungeon {
 		info.daily = bundle.getBoolean( DAILY );
 		info.dailyReplay = bundle.getBoolean( DAILY_REPLAY );
 		info.lastPlayed = bundle.getLong( LAST_PLAYED );
+		info.customized = bundle.getBoolean( CUSTOMIZED );
 
 		Hero.preview( info, bundle.getBundle( HERO ) );
 		Statistics.preview( info, bundle );
@@ -996,11 +997,11 @@ public class Dungeon {
 		if (WndResurrect.instance == null) {
 			updateLevelExplored();
 			Statistics.gameWon = false;
-			Rankings.INSTANCE.submit( false, cause );
+			Rankings.INSTANCE.submit( false, cause instanceof Class ? (Class)cause : cause.getClass() );
 		}
 	}
 	
-	public static void win( Object cause ) {
+	public static void win( Class cause ) {
 
 		updateLevelExplored();
 		Statistics.gameWon = true;

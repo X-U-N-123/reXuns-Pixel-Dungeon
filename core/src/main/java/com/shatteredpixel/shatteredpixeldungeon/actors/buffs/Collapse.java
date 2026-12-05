@@ -61,7 +61,7 @@ public class Collapse extends Buff {
     @Override
     public boolean act() {
 
-        if (Dungeon.level.locked || Dungeon.branch != 0){
+        if (Dungeon.level.locked || Dungeon.branch != 0 || target.buff(AscensionChallenge.class) != null){
             spend(TICK);
             return true;
         }

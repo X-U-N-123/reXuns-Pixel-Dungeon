@@ -635,7 +635,7 @@ public abstract class Level implements Bundlable {
 		} else {
             Collapse collapse = hero.buff(Collapse.class);
             if (collapse != null && Dungeon.branch == 0 &&
-                    (!collapse.canReturnTo(Dungeon.depth - 1) || Dungeon.depth <= 21)){
+                    (!collapse.canReturnTo(Dungeon.depth - 1) || Dungeon.depth <= 20)){
                 if (Statistics.highestAscent > 0){
 
                     Game.switchScene(SurfaceScene.class, new Game.SceneChangeCallback() {
