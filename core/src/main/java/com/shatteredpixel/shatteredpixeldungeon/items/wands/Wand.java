@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Exhaustion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Exhaustion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
@@ -165,7 +166,7 @@ public abstract class Wand extends Item {
 
 	public Modification modify = null;
 	public int modDurability = 0;
-	
+
 	{
 		usesTargeting = true;
 		bones = true;
@@ -184,7 +185,7 @@ public abstract class Wand extends Item {
 	public String defaultAction(){
 		return modify == Modification.DISINTEGRATING ? AC_THROW : AC_ZAP;
 	}
-	
+
 	@Override
 	public void execute( Hero hero, String action ) {
 		if (action.equals( AC_ZAP ) && modify == Modification.DISINTEGRATING)
@@ -664,7 +665,7 @@ public abstract class Wand extends Item {
 
 		if (Dungeon.isChallenged(Challenges.MANA_EXHAUSTION))
 			for (int i = 0; i < (cursed ? 1 : chargesPerCast()); i++) Exhaustion.stack(curUser);
-		
+
 		curCharges -= cursed ? 1 : chargesPerCast();
 
 		if (modify != null && curUser.hasTalent(Talent.FAVORITE_WORK))
@@ -988,16 +989,16 @@ public abstract class Wand extends Item {
 						tool.decreaseWandModDura();
 					}
 				}
-				
+
 			}
 		}
-		
+
 		@Override
 		public String prompt() {
 			return Messages.get(Wand.class, "prompt");
 		}
 	};
-	
+
 	private void shot(Integer target, Ballistica shot) {
 
 		//backup barrier logic
@@ -1154,7 +1155,7 @@ public abstract class Wand extends Item {
 				turnsToCharge /= 1f + 0.1f*((Hero)charger.target).pointsInTalent(Talent.ARCANE_STEP);
 			}
 
-            if (cursed && Dungeon.hero.hasTalent(Talent.CURSED_POWER)) turnsToCharge /= 1.1f;
+			if (cursed && Dungeon.hero.hasTalent(Talent.CURSED_POWER)) turnsToCharge /= 1.1f;
 
 			if (modify == Modification.STATIC_CHARGE) turnsToCharge /= 2f;
 			MultiTool tool = Dungeon.hero.belongings.getItem(MultiTool.class);
@@ -1163,8 +1164,18 @@ public abstract class Wand extends Item {
 				turnsToCharge /= 2f;
 			}
 
-			if (Regeneration.regenOn() && Dungeon.hero.buff(Exhaustion.class) == null)
-				partialCharge += (1f/turnsToCharge) * RingOfEnergy.wandChargeMultiplier(target);
+			if (Regeneration.regenOn() && target.buff(Exhaustion.class) != null) {
+				float chargeToGain = (1f / turnsToCharge);
+				chargeToGain *= RingOfEnergy.rechargeSpeedMultiplier(target);
+
+				if (target instanceof Hero
+						&& ((Hero) target).heroClass != HeroClass.CLERIC
+						&& ((Hero) target).hasTalent(Talent.LIGHT_READING)){
+					chargeToGain *= 1f + (0.2f * ((Hero) target).pointsInTalent(Talent.LIGHT_READING)/3f);
+				}
+
+				partialCharge += chargeToGain;
+			}
 
 			for (Recharging bonus : target.buffs(Recharging.class)){
 				if (bonus != null && bonus.remainder() > 0f) {

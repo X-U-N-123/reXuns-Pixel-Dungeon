@@ -59,7 +59,7 @@ public class Mimic extends Mob {
 	
 	private int level;
 	public boolean searched = false;
-	
+
 	{
 		spriteClass = MimicSprite.class;
 
@@ -80,7 +80,7 @@ public class Mimic extends Mob {
 	private static final String ITEMS	= "items";
 	private static final String STEALTHY= "stealthy";
 	private static final String SEARCHED= "searched";
-	
+
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
@@ -133,7 +133,7 @@ public class Mimic extends Mob {
 	@Override
 	public String description() {
 		if (alignment == Alignment.NEUTRAL){
-			if (MimicTooth.stealthyMimics() && !searched){
+			if (stealthy() && !searched){
 				return Messages.get(Heap.class, "chest_desc");
 			} else {
 				return Messages.get(Heap.class, "chest_desc") + "\n\n" + Messages.get(this, "hidden_hint");
@@ -358,7 +358,7 @@ public class Mimic extends Mob {
 					break;
 				case 2:
 					reward = Generator.randomArmor();
-					
+
 					if (Random.Float() < MagicalGem.wandReplaceChance()){
 						Wand w = (Wand)Generator.random(Generator.Category.WAND);
 						w.cursed = reward.cursed;

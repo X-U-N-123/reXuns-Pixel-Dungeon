@@ -49,7 +49,6 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShaftParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -418,7 +417,7 @@ public class DriedRose extends Artifact {
 				
 				//heals to full over 500 turns
 				if (ghost.HP < ghost.HT && Regeneration.regenOn()) {
-					partialCharge += (ghost.HT / 500f) * RingOfEnergy.artifactChargeMultiplier(target, this);
+					partialCharge += (ghost.HT / 500f) * rechargeSpeedMultiplier(target, this);
 					updateQuickslot();
 					
 					while (partialCharge > 1) {
@@ -440,7 +439,7 @@ public class DriedRose extends Artifact {
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
 				//500 turns to a full charge
-				partialCharge += (1/5f * RingOfEnergy.artifactChargeMultiplier(target, this));
+				partialCharge += (1/5f * rechargeSpeedMultiplier(target, this));
 				while (partialCharge > 1){
 					charge++;
 					partialCharge--;
@@ -604,10 +603,6 @@ public class DriedRose extends Artifact {
 		public Weapon weapon(){
 			if (rose != null)   return rose.weapon;
 			else                return null;
-		}
-
-		public void clearWeapon(){
-			if (rose != null) rose.weapon = null;
 		}
 
 		public Armor armor(){

@@ -68,6 +68,10 @@ public class PhantomPiranha extends Piranha {
 						}
 					}
 					if (!candidates.isEmpty()) {
+						PinCushion pin = buff(PinCushion.class);
+						if (pin != null){
+							pin.detach();
+						}
 						ScrollOfTeleportation.appear(this, Random.element(candidates));
 						aggro(dmgSource);
 					} else {

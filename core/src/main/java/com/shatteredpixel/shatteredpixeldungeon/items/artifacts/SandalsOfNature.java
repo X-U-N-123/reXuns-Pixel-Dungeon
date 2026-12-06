@@ -34,7 +34,6 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -273,7 +272,7 @@ public class SandalsOfNature extends Artifact {
 			if ((cursed && Dungeon.hero.pointsInTalent(Talent.CURSED_POWER) < 3) || target.buff(MagicImmune.class) != null) return;
 			if (charge < chargeCap){
 				//0.5 charge per grass at +0, up to 2 at +10
-				float chargeGain = (2.5f + 1.5f*level())/5;
+				float chargeGain = 0.5f + 0.3f*level();
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target, this);
 				partialCharge += Math.max(0, chargeGain);
 				while (partialCharge >= 1){

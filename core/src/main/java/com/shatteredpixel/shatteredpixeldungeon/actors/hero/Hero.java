@@ -285,7 +285,7 @@ public class Hero extends Char {
 	public int lvl = 1;
 	public int fakeLvl = 0;
 	public int exp = 0;
-	
+
 	private ArrayList<Mob> visibleEnemies;
 
 	//This list is maintained so that some logic checks can be skipped
@@ -348,6 +348,7 @@ public class Hero extends Char {
 	private static final String SUBCLASS    = "subClass";
 	private static final String ABILITY     = "armorAbility";
 	private static final String STRENGTH	= "STR";
+	private static final String STR_BONUS	= "STR_BONUS";
 	private static final String LEVEL		= "lvl";
 	private static final String FAKELEVEL	= "fakeLvl";
 	private static final String EXPERIENCE	= "exp";
@@ -361,9 +362,11 @@ public class Hero extends Char {
 		bundle.put( SUBCLASS, subClass );
 		bundle.put( ABILITY, armorAbility );
 		Talent.storeTalentsInBundle( bundle, this );
-		
+
 		bundle.put( STRENGTH, STR );
-		
+		//store the bonus for previewing runs
+		bundle.put( STR_BONUS, STR() - STR );
+
 		bundle.put( LEVEL, lvl );
 		bundle.put( FAKELEVEL, fakeLvl );
 		bundle.put( EXPERIENCE, exp );
@@ -384,7 +387,7 @@ public class Hero extends Char {
 		subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
 		armorAbility = (ArmorAbility)bundle.get( ABILITY );
 		Talent.restoreTalentsFromBundle( bundle, this );
-		
+
 		STR = bundle.getInt( STRENGTH );
 
 		belongings.restoreFromBundle( bundle );
@@ -393,6 +396,7 @@ public class Hero extends Char {
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {
 		info.level = bundle.getInt( LEVEL );
 		info.str = bundle.getInt( STRENGTH );
+		info.strBonus = bundle.getInt( STR_BONUS );
 		info.exp = bundle.getInt( EXPERIENCE );
 		info.hp = bundle.getInt( Char.TAG_HP );
 		info.ht = bundle.getInt( Char.TAG_HT );
@@ -824,7 +828,11 @@ public class Hero extends Char {
 		if (!RingOfForce.fightingUnarmed(this)) {
 			dmg = wep.damageRoll( this );
 
-			if (!(wep instanceof MissileWeapon)) dmg += RingOfForce.armedDamageBonus(this);
+			int forceDmg = RingOfForce.armedDamageBonus(this, wep);
+			if (wep instanceof MeleeWeapon && ((MeleeWeapon) wep).augment != null){
+				forceDmg = ((MeleeWeapon) wep).augment.damageFactor(forceDmg);
+			}
+			dmg += forceDmg;
 		} else {
 			dmg = RingOfForce.damageRoll(this);
 			if (RingOfForce.unarmedGetsWeaponAugment(this)){
@@ -1068,6 +1076,9 @@ public class Hero extends Char {
 		}
 		
 		checkVisibleMobs();
+		if (buff(TalismanOfForesight.Foresight.class) != null){
+			buff(TalismanOfForesight.Foresight.class).checkAwareness();
+		}
 		BuffIndicator.refreshHero();
 		BuffIndicator.refreshBoss();
 		
@@ -2023,7 +2034,7 @@ public class Hero extends Char {
 
 		//向下取整，作为对韧性戒指的加强
 		//+0.2 后向下取整，作为削弱（免疫饥饿也太强了）
-		dmg = (int)Math.floor(dmg * RingOfTenacity.damageMultiplier( this ) + 0.2f);
+		dmg = (int)Math.floor(dmg * RingOfTenacity.effectiveDamageMultiplier( this ) + 0.2f);
 
 		if (buff(Gold.Scrooge.class) != null)
 			Buff.affect(this, Adrenaline.class, 1.67f + 2 * pointsInTalent(Talent.SCROOGE));

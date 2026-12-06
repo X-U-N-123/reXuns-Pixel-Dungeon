@@ -32,7 +32,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -292,10 +291,10 @@ public class HolyTome extends Artifact {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;
 					float turnsToCharge = (45 - missing);
-					turnsToCharge /= RingOfEnergy.artifactChargeMultiplier(target, this);
+					turnsToCharge /= rechargeSpeedMultiplier(target, this);
 					if (Dungeon.hero.hasTalent(Talent.ASCETICISM)){
-					    turnsToCharge /= 1f + (Dungeon.hero.buff(Hunger.class).level / Hunger.STARVING)
-						    * Dungeon.hero.pointsInTalent(Talent.ASCETICISM) * 0.12f;
+						turnsToCharge /= 1f + (Dungeon.hero.buff(Hunger.class).level / Hunger.STARVING)
+								* Dungeon.hero.pointsInTalent(Talent.ASCETICISM) * 0.12f;
 					}
 					float chargeToGain = (1f / turnsToCharge);
 					if (!isEquipped(Dungeon.hero)){

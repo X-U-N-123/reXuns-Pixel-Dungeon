@@ -36,7 +36,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Goldarrow;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -252,10 +251,10 @@ public class CloakOfShadows extends Artifact {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;
 					float turnsToCharge = (45 - missing);
-					turnsToCharge /= RingOfEnergy.artifactChargeMultiplier(target, this);
+					turnsToCharge /= rechargeSpeedMultiplier(target, this);
 					if (Dungeon.hero.hasTalent(Talent.EMERGENCY_CHARGE)){
 						turnsToCharge /= 1f + ((float)Dungeon.hero.HP / Dungeon.hero.HT)
-						* Dungeon.hero.pointsInTalent(Talent.EMERGENCY_CHARGE) * 0.12f;
+								* Dungeon.hero.pointsInTalent(Talent.EMERGENCY_CHARGE) * 0.12f;
 					}
 					float chargeToGain = (1f / turnsToCharge);
 					if (!isEquipped(Dungeon.hero)){
