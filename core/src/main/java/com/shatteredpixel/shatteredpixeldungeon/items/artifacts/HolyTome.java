@@ -291,7 +291,7 @@ public class HolyTome extends Artifact {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;
 					float turnsToCharge = (45 - missing);
-					turnsToCharge /= rechargeSpeedMultiplier(target, this);
+					turnsToCharge /= rechargeSpeedMultiplier(target);
 					if (Dungeon.hero.hasTalent(Talent.ASCETICISM)){
 						turnsToCharge /= 1f + (Dungeon.hero.buff(Hunger.class).level / Hunger.STARVING)
 								* Dungeon.hero.pointsInTalent(Talent.ASCETICISM) * 0.12f;

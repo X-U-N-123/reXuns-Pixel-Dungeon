@@ -60,7 +60,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.UnstableBrew
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfDivineInspiration;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfDragonsBreath;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
@@ -442,7 +441,7 @@ public class ElementalMask extends Artifact {//will replace Ring of Elements
             && Regeneration.regenOn()) {
                 //120 turns to charge at full, 80 turns to charge at 0/7
                 float chargeGain = 1 / (120f - (chargeCap - charge)*5f);
-                chargeGain *= RingOfEnergy.artifactChargeMultiplier(target, this);
+                chargeGain *= rechargeSpeedMultiplier(target);
                 partialCharge += chargeGain;
 
                 while (partialCharge >= 1) {

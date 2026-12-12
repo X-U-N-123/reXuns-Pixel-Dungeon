@@ -37,8 +37,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindofMisc;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
-import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
@@ -48,8 +46,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Freezingglyph
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Obfuscation;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Swiftness;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfConcealment;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -304,15 +304,16 @@ public class Artifact extends KindofMisc {
 		//do nothing by default;
 	}
 
-	public static float rechargeSpeedMultiplier(Char target){
+	public float rechargeSpeedMultiplier(Char target){
 		float multiplier = 1f;
 
 		multiplier *= RingOfEnergy.rechargeSpeedMultiplier(target);
 
-		if (target instanceof Hero
-				&& ((Hero) target).heroClass != HeroClass.ROGUE
-				&& ((Hero) target).hasTalent(Talent.LIGHT_CLOAK)){
-			multiplier *= 1f + (0.2f * ((Hero) target).pointsInTalent(Talent.LIGHT_CLOAK)/3f);
+		if (target instanceof Hero){
+			if (((Hero) target).heroClass != HeroClass.ROGUE && ((Hero) target).hasTalent(Talent.LIGHT_CLOAK))
+				multiplier *= 1f + (0.2f * ((Hero) target).pointsInTalent(Talent.LIGHT_CLOAK)/3f);
+
+			if (cursed && ((Hero) target).pointsInTalent(Talent.CURSED_POWER) >= 3) multiplier *= 1.125f;
 		}
 
 		return multiplier;

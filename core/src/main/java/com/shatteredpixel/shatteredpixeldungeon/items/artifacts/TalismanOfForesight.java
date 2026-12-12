@@ -297,7 +297,7 @@ public class TalismanOfForesight extends Artifact {
 					&& Regeneration.regenOn()) {
 				//fully charges in 1500 turns at +0, scaling to 750 turns at +10.
 				float chargeGain = (0.067f+(level()*0.0067f));
-				chargeGain *= rechargeSpeedMultiplier(target, this);
+				chargeGain *= rechargeSpeedMultiplier(target);
 				partialCharge += chargeGain;
 
 				while (partialCharge >= 1){

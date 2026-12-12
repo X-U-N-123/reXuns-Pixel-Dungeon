@@ -37,7 +37,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Exhaustion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Exhaustion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
@@ -1155,7 +1154,7 @@ public abstract class Wand extends Item {
 				turnsToCharge /= 1f + 0.1f*((Hero)charger.target).pointsInTalent(Talent.ARCANE_STEP);
 			}
 
-			if (cursed && Dungeon.hero.hasTalent(Talent.CURSED_POWER)) turnsToCharge /= 1.1f;
+			if (cursed && Dungeon.hero.hasTalent(Talent.CURSED_POWER)) turnsToCharge /= 1.125f;
 
 			if (modify == Modification.STATIC_CHARGE) turnsToCharge /= 2f;
 			MultiTool tool = Dungeon.hero.belongings.getItem(MultiTool.class);

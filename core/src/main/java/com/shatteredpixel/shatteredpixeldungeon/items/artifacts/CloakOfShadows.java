@@ -251,7 +251,7 @@ public class CloakOfShadows extends Artifact {
 					float missing = (chargeCap - charge);
 					if (level() > 7) missing += 5*(level() - 7)/3f;
 					float turnsToCharge = (45 - missing);
-					turnsToCharge /= rechargeSpeedMultiplier(target, this);
+					turnsToCharge /= rechargeSpeedMultiplier(target);
 					if (Dungeon.hero.hasTalent(Talent.EMERGENCY_CHARGE)){
 						turnsToCharge /= 1f + ((float)Dungeon.hero.HP / Dungeon.hero.HT)
 								* Dungeon.hero.pointsInTalent(Talent.EMERGENCY_CHARGE) * 0.12f;

@@ -273,7 +273,7 @@ public class SandalsOfNature extends Artifact {
 			if (charge < chargeCap){
 				//0.5 charge per grass at +0, up to 2 at +10
 				float chargeGain = 0.5f + 0.3f*level();
-				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target, this);
+				chargeGain *= rechargeSpeedMultiplier(target);
 				partialCharge += Math.max(0, chargeGain);
 				while (partialCharge >= 1){
 					charge++;

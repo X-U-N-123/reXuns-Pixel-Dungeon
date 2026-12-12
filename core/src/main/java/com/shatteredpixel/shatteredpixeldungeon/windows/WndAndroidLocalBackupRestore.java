@@ -180,7 +180,7 @@ public class WndAndroidLocalBackupRestore extends Window {
 						final Bundle backup = Bundle.read(in);
 						in.close();
 						int backupVer = backup.getInt("version");
-						boolean old = backupVer < ShatteredPixelDungeon.v3_1_1;
+						boolean old = backupVer < ShatteredPixelDungeon.xun3_0_0;
 
 						ShatteredPixelDungeon.scene().addToFront(new WndHardNotification(
 								Icons.WARNING.get(),

@@ -48,8 +48,7 @@ public class Unstable extends Weapon.Enchantment {
 			Shocking.class,
 			//no unstable either, can't proc itself
 			Vampiric.class,
-			Venomous.class,
-			Vorpal.class
+			Venomous.class
 	};
 
 	@Override

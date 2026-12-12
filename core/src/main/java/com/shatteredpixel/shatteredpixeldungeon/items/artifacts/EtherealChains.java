@@ -323,7 +323,7 @@ public class EtherealChains extends Artifact {
 					&& Regeneration.regenOn()) {
 				//gains a charge in 40 - 2*missingCharge turns
 				float chargeGain = (1 / (40f - (chargeTarget - charge)*2f));
-				chargeGain *= rechargeSpeedMultiplier(target, this);
+				chargeGain *= rechargeSpeedMultiplier(target);
 				partialCharge += chargeGain;
 			} else if (isCursed() && Random.Int(100) == 0){
 				Buff.prolong( target, Cripple.class, 10f);
