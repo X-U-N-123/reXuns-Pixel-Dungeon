@@ -1037,15 +1037,6 @@ public abstract class Char extends Actor {
 		}
 		if (buff(MagicalSleep.class) != null && buff(Peaceful.PeacefulTracker.class) == null){
 			Buff.detach(this, MagicalSleep.class);
-            if (this instanceof Hero){//proc the effect only for hero here (if it isn't we already proc it in Mob.damage and Mob.defenseProc)
-                switch (((Hero) this).pointsInTalent(Talent.WRONG_SIDE_OF_THE_BED)){
-                    case 3:
-                        Buff.affect(this, PhysicalEmpower.class).set(dmg, 1);
-                    case 2:
-                        Buff.affect(this, Adrenaline.class, 3f);
-                    default: break;
-                }
-            }
 		}
 		if (buff(Peaceful.PeacefulTracker.class) != null) {
 			Buff.detach(this, Peaceful.PeacefulTracker.class);

@@ -55,8 +55,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MobDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Pulse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulHandle;
@@ -1005,18 +1005,11 @@ public abstract class Mob extends Char {
 			}
 		}
 
-        if (state == SLEEPING && hero.subClass == HeroSubClass.INCUBUS){
+        if (state == SLEEPING && hero.subClass == HeroSubClass.INCUBUS && alignment == Alignment.ENEMY){
             //proc effect for char src here(if src isn't char, we will proc it in damage)
             damage = Math.round(damage * (1.24f + 0.12f * hero.pointsInTalent(Talent.NIGHTMARE_HAUNTING)));
-            switch (hero.pointsInTalent(Talent.WRONG_SIDE_OF_THE_BED)) {
-                case 3:
-                    Buff.affect(this, PhysicalEmpower.class).set(damage, 1);
-                case 2:
-                    Buff.affect(this, Adrenaline.class, 3f);
-                case 1:
-                    if (alignment == Alignment.ENEMY)
-                        Buff.affect(this, Amok.class, 3f);
-            }
+			if (hero.hasTalent(Talent.WRONG_SIDE_OF_THE_BED))
+				Buff.prolong(this, Amok.class, 1 + hero.pointsInTalent(Talent.WRONG_SIDE_OF_THE_BED));
         }
 
 		//if attacked by something else than current target, and that thing is closer, switch targets
@@ -1094,18 +1087,11 @@ public abstract class Mob extends Char {
 
 		if (!isInvulnerable(src.getClass())) {
 			if (state == SLEEPING && buff(Peaceful.PeacefulTracker.class) == null) {
-                if (!(src instanceof Char)) { //proc effect for non-char src here(if src is char, we already proc it in defenseProc)
+                if (!(src instanceof Char) && alignment == Alignment.ENEMY) { //proc effect for non-char src here(if src is char, we already proc it in defenseProc)
                     if (hero.subClass == HeroSubClass.INCUBUS)
                         dmg = Math.round(dmg * (1.24f + 0.12f * hero.pointsInTalent(Talent.NIGHTMARE_HAUNTING)));
-                    switch (hero.pointsInTalent(Talent.WRONG_SIDE_OF_THE_BED)) {
-                        case 3:
-                            Buff.affect(this, PhysicalEmpower.class).set(dmg, 1);
-                        case 2:
-                            Buff.affect(this, Adrenaline.class, 3f);
-                        case 1:
-                            if (alignment == Alignment.ENEMY)
-                                Buff.affect(this, Amok.class, 3f);
-                    }
+					if (hero.hasTalent(Talent.WRONG_SIDE_OF_THE_BED))
+						Buff.prolong(this, Amok.class, 1 + hero.pointsInTalent(Talent.WRONG_SIDE_OF_THE_BED));
                 }
                 state = WANDERING;
 			}
@@ -1113,12 +1099,12 @@ public abstract class Mob extends Char {
 				if (state != HUNTING) {
 					if (buff(Peaceful.PeacefulTracker.class) == null) alerted = true;
 					//assume the hero is hitting us in these common cases
-					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility) {
+					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility || src instanceof Pulse) {
 						aggro(hero);
 						target = hero.pos;
 					}
 				} else {
-					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility) {
+					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility || src instanceof Pulse) {
 						recentlyAttackedBy.add(hero);
 					}
 				}

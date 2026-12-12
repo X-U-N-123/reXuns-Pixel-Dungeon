@@ -71,15 +71,15 @@ public class Pulse extends Buff implements ActionIndicator.Action {
 
     private int CD = 0;
     private static int debuffTurn(){
-        return 5 + Dungeon.hero.pointsInTalent(Talent.STRONG_PULSE);
+        return 4 + Dungeon.hero.pointsInTalent(Talent.STRONG_PULSE);
     }
 
     private int min(){
-        return 3 + ((Hero)target).lvl / 4;
+        return 2 + ((Hero)target).lvl / 4;
     }
 
     private int max(){
-        return 7 + ((Hero)target).lvl / 2;
+        return 5 + ((Hero)target).lvl / 2;
     }
 
     @Override
