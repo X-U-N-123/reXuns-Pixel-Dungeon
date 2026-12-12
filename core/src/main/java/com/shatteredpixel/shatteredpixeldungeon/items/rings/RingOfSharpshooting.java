@@ -44,8 +44,8 @@ public class RingOfSharpshooting extends Ring {
 		return levelDamageBonus(getBuffedBonus(target, Aim.class));
 	}
 
-	//25% extra thrown weapon durability per level
-	private static final float DUR_FACTOR = 1.25f;
+	//20% extra thrown weapon durability per level
+	private static final float DUR_FACTOR = 1.2f;
 
 	public static float durabilityMultiplier( int bonus ){
 		return (float)(Math.pow(DUR_FACTOR, bonus));

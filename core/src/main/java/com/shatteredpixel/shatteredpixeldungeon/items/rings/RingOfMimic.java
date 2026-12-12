@@ -64,7 +64,7 @@ public class RingOfMimic extends Ring {
 	private int time = 0;
 	private boolean onCD = false;
 	private static final int START_TIME = 30;
-	private ArrayList<Ring> excluded = new ArrayList<>();
+	private final ArrayList<Class<? extends Ring>> excluded = new ArrayList<>();
 
 	public Ring mimicRing(){
 		return mimicRing;
@@ -172,8 +172,8 @@ public class RingOfMimic extends Ring {
 				do {
 					isSimilar = false;
 					mimicRing = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
-					for (Ring r : excluded)
-						if (r.getClass() == mimicRing.getClass()) {
+					for (Class<? extends Ring> r : excluded)
+						if (r == mimicRing.getClass()) {
 							isSimilar = true;
 							break;
 						}
@@ -225,7 +225,9 @@ public class RingOfMimic extends Ring {
 		super.storeInBundle(bundle);
 		bundle.put(MIMIC_RING, mimicRing);
 		bundle.put(TIME, time);
-		bundle.put(EXCLUDED_RING, excluded);
+		ArrayList<Ring> excludedInstance = new ArrayList<>();
+		for (Class<? extends Ring> cls : excluded) excludedInstance.add(Reflection.newInstance(cls));
+		bundle.put(EXCLUDED_RING, excludedInstance);
 	}
 
 	@Override
@@ -233,13 +235,14 @@ public class RingOfMimic extends Ring {
 		super.restoreFromBundle(bundle);
 		mimicRing = (Ring) bundle.get(MIMIC_RING);
 		time = bundle.getInt(TIME);
-		excluded = new ArrayList<>((Collection<Ring>) ((Collection<?>) bundle.getCollection(EXCLUDED_RING)));
+		for (Ring r : new ArrayList<>((Collection<Ring>) ((Collection<?>) bundle.getCollection(EXCLUDED_RING))))
+			excluded.add(r.getClass());
 	}
 
 	public static class WndExclude extends Window {
 		private static final int WIDTH = 120;
 
-		public WndExclude(final ArrayList<Ring> excluded){
+		public WndExclude(final ArrayList<Class<? extends Ring>> excluded){
 
 			IconTitle titlebar = new IconTitle(
 					new ItemSprite(ItemSpriteSheet.RING_MIMIC), Messages.get(RingOfMimic.class, "ac_exclude"));
@@ -266,8 +269,8 @@ public class RingOfMimic extends Ring {
 				Image target = Icons.get(Icons.TARGET);
 				target.visible = false;
 				target.alpha(0.5f);
-				for (Ring s : excluded)
-					if (s.getClass() == ringCls) {
+				for (Class<? extends Ring> cls : excluded)
+					if (cls == ringCls) {
 						target.visible = true;
 						break;
 					}
@@ -276,14 +279,14 @@ public class RingOfMimic extends Ring {
 					@Override
 					protected void onClick() {
 						super.onClick();
-						for (Ring s : excluded)
-							if (s.getClass() == ringCls) {
-								excluded.remove(s);
+						for (Class<? extends Ring> cls : excluded)
+							if (cls == ringCls) {
+								excluded.remove(cls);
 								target.visible = false;
 								return;
 							}
 						if (excluded.size() < 1 + 2*Dungeon.hero.pointsInTalent(Talent.DECIDED_TRANSMUTE)){
-							excluded.add(r);
+							excluded.add(ringCls);
 							target.visible = true;
 						}
 					}
@@ -295,20 +298,21 @@ public class RingOfMimic extends Ring {
 
 					@Override
 					protected boolean onLongClick() {
-						Image im2 = new Image(Assets.Sprites.ITEM_ICONS);
-						im2.frame(ItemSpriteSheet.Icons.film.get(r.icon));
-						im2.scale.set(2f);
-						GameScene.show(new WndTitledMessage(im2, Messages.get(ringCls, "name"), r.statsInfo()));
+						showDesc();
 						return super.onLongClick();
 					}
 
 					@Override
 					protected void onRightClick() {
+						showDesc();
+						super.onRightClick();
+					}
+
+					private void showDesc(){
 						Image im2 = new Image(Assets.Sprites.ITEM_ICONS);
 						im2.frame(ItemSpriteSheet.Icons.film.get(r.icon));
 						im2.scale.set(2f);
 						GameScene.show(new WndTitledMessage(im2, Messages.get(ringCls, "name"), r.statsInfo()));
-						super.onRightClick();
 					}
 				};
 				button.setRect(2 + pos % 120, text.bottom() + 3 + (pos / 120)*20, 16, 16);

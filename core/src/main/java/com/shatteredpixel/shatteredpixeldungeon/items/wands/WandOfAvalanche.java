@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WildMagic;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -128,7 +129,7 @@ public class WandOfAvalanche extends DamageWand {
 
 	@Override
 	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		Buff.affect(defender, ParalysisContinueTracker.class);
+		Buff.prolong(defender, ParalysisContinueTracker.class, 0);
 
 		int level = Math.max( 0, staff.buffedLvl() );
 		/* lvl 0 - 25%
@@ -203,5 +204,5 @@ public class WandOfAvalanche extends DamageWand {
 		particle.shuffleXY(1f);
 	}
 
-	public static class ParalysisContinueTracker extends Buff{}
+	public static class ParalysisContinueTracker extends FlavourBuff{}
 }
