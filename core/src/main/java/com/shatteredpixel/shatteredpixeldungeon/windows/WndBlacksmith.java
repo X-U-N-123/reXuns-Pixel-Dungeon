@@ -24,7 +24,6 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -36,7 +35,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -47,7 +45,6 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
@@ -102,40 +99,6 @@ public class WndBlacksmith extends Window {
 								Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite.drop();
 							}
 							Blacksmith.Quest.favor -= pickaxeCost;
-
-							Pickaxe pickaxe1 = (Pickaxe) Blacksmith.Quest.pickaxe;
-
-							if (Blacksmith.Quest.favor >= 3000 && Statistics.upgradesUsed <= 0){
-								GameScene.show(new WndOptions(new ItemSprite(pickaxe1),
-										Messages.get(Badges.Badge.class, Badges.Badge.TAKING_THE_MICK.name() +".title"),
-										Messages.get(WndBlacksmith.class, "badge_desc", 3000 + 2000 * Blacksmith.Quest.upgrades),
-										Messages.get(WndBlacksmith.class, "pickaxe_yes"),
-										Messages.get(WndBlacksmith.class, "pickaxe_no")){
-									@Override
-									protected void onSelect(int index) {
-										super.onSelect(index);
-										if (index == 0){
-											pickaxe1.upgrade();
-											pickaxe1.upgrade();
-											Blacksmith.Quest.favor -= 3000 + 2000 * Blacksmith.Quest.upgrades;
-											Blacksmith.Quest.upgrades += 2;
-
-											hide();
-
-											Sample.INSTANCE.play(Assets.Sounds.EVOKE);
-											ScrollOfUpgrade.upgrade( Dungeon.hero );
-											Item.evoke( Dungeon.hero );
-
-											Badges.validateItemLevelAquired( pickaxe1 );
-
-											if (!Blacksmith.Quest.rewardsAvailable())
-												Notes.remove( Notes.Landmark.TROLL );
-
-											Catalog.countUses(Pickaxe.class, 2);
-										}
-									}
-								});
-							}
 							Blacksmith.Quest.pickaxe = null;
 							WndBlacksmith.this.hide();
 
@@ -255,9 +218,9 @@ public class WndBlacksmith extends Window {
 
 		private ItemButton btnPressed;
 
-		private ItemButton btnItem1;
-		private ItemButton btnItem2;
-		private RedButton btnReforge;
+		private final ItemButton btnItem1;
+		private final ItemButton btnItem2;
+		private final RedButton btnReforge;
 
 		public WndReforge( Blacksmith troll, Window wndParent ) {
 			super();

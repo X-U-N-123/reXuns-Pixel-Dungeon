@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PinCushion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -168,10 +167,6 @@ public class Golem extends Mob {
 	private boolean selfTeleport( int cell ){
 		if (buff(MagicImmune.class) != null) return false;
 		if (Actor.findChar(cell) == null && Dungeon.level.openSpace[cell]) {
-			PinCushion pin = buff(PinCushion.class);
-			if (pin != null){
-				pin.detach();
-			}
 			ScrollOfTeleportation.appear(this, cell);
 			selfTeleCooldown = 100;
 			return true;

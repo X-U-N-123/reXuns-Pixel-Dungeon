@@ -55,8 +55,7 @@ public class ToxicGas extends Blob implements Hero.Doom {
 				if (cur[cell] > 0 && ch != null) {
 					if (!ch.isImmune(getClass())) ch.damage(damage, this);
 
-					else if (ch instanceof Hero && ch.shielding() < ch.HT / 2
-							&& ((Hero)ch).pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 3)
+					else if (ch instanceof Hero && ((Hero)ch).pointsInTalent(Talent.PLAGUE_EUCHARIST) >= 3)
 						Buff.affect(ch, Barrier.class).incShield(1);
 				}
 			}
