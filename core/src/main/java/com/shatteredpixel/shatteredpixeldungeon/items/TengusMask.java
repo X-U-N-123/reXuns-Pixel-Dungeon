@@ -23,6 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Capitalism;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hypnosis;
@@ -119,6 +121,11 @@ public class TengusMask extends Item {
 				ActionIndicator.setAction(Buff.affect(curUser, Hypnosis.class)); break;
 			case PLAGUEGOD:
 				if (curUser.buff(Poison.class) != null) curUser.needsIncomingDOTUpdate = true; break;
+			case POACHER:
+				for (Char c : Actor.chars())
+					if (c.alignment == Char.Alignment.ALLY && c.buff(Bleeding.class) != null)
+						c.needsIncomingDOTUpdate = true;
+				break;
 			case CAPITALIST:
 				ActionIndicator.setAction(Buff.affect(curUser, Capitalism.class)); break;
 			case DISGUISER:

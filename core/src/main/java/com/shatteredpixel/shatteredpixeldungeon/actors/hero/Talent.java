@@ -1123,6 +1123,10 @@ public enum Talent {
 				}
 			}
 		}
+		if (talent == ANTITHROMBIN) for (Mob m : Dungeon.level.mobs.toArray(new Mob[0]))
+			if (m.alignment != Char.Alignment.ALLY && m.buff(Bleeding.class) != null)
+				m.needsIncomingDOTUpdate = true;
+
 		if (talent == REUSE){
 			int reuseTime = 0;
 			while (!Statistics.itemTypesCopied.isEmpty() && reuseTime < 3){

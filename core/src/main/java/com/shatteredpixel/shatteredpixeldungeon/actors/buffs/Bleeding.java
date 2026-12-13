@@ -80,8 +80,16 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 		source = bundle.getClass( SOURCE );
 	}
 
+	private float decay(float level){
+		float min = (1 / 2f) + Dungeon.hero.pointsInTalent(Talent.ANTITHROMBIN) / 12f;
+		if (Dungeon.hero.subClass == HeroSubClass.POACHER && target != null && target.alignment == Char.Alignment.ALLY)
+			min = 0;
+
+		return Random.NormalFloat(min * level, level);
+	}
+
 	public void set( float level, Class source ){
-		//previously bleed would reduce them dmg, now it dmgs then reduces.
+		//previously bleed would reduce then dmg, now it dmgs then reduces.
 		//this is essentially pre-calculating the first loss of bleed dmg.
 		//this helps the total incoming DOT calculation be more consistent
 		//avg. total damage is 3x the initial level, and becomes 4x the level with this pre-calc
@@ -104,7 +112,7 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 			}
 		}
 
-		level = Random.NormalFloat(level / 2f, level);
+		level = decay(level);
 		if (this.level < level) {
 			this.level = Math.max(this.level, level);
 			this.source = source;
@@ -163,22 +171,12 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 				
 				spend( TICK );
 			}
+			level = decay(level);
+			if (Math.round(level) <= 0) detach();
 
-			float min = (1 / 2f) + Dungeon.hero.pointsInTalent(Talent.ANTITHROMBIN) / 12f;
-			if (Dungeon.hero.subClass == HeroSubClass.POACHER && target.alignment == Char.Alignment.ALLY){
-				min = 0;
-			}
-			level = Random.NormalFloat(min * level, level);
-			if (Math.round(level) <= 0){
-				detach();
-			}
 			target.needsIncomingDOTUpdate = true;
 
-		} else {
-			
-			detach();
-			
-		}
+		} else detach();
 		
 		return true;
 	}
@@ -199,17 +197,25 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 
 	@Override
 	public int totalIncomingDMG() {
-		//we reduce level after applying damage, otherwise this would be level*3
+		//we reduce level after applying damage, otherwise this would be 1 time less
 		//note that we also reduce level when applying bleed initially, to simulate old behaviour
-		return Math.round(level*4f); //average damage
+		float multiplier;
+		switch (Dungeon.hero.pointsInTalent(Talent.ANTITHROMBIN)){
+			case 0: default:	multiplier = 4f; break;
+			case 1:				multiplier = 24/5f; break;
+			case 2:				multiplier = 6f; break;
+			case 3:				multiplier = 8f; break;
+		}
+		if (Dungeon.hero.subClass == HeroSubClass.POACHER && target != null && target.alignment == Char.Alignment.ALLY)
+			multiplier = 2f;
+		return Math.round(level*multiplier); //average damage
 	}
 
 	@Override
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target)){
-			if (Dungeon.hero.subClass == HeroSubClass.POACHER && target.alignment != Char.Alignment.ALLY){
+			if (Dungeon.hero.subClass == HeroSubClass.POACHER && target.alignment != Char.Alignment.ALLY)
 				actPriority = target.actPriority() + 1;
-			}
 			return true;
 		} else return false;
 	}

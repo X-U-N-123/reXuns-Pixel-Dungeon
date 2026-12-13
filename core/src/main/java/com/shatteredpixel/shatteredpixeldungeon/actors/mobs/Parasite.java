@@ -101,15 +101,11 @@ public class Parasite extends RipperDemon {
 		next();
 	}
 
-	@Override
-	protected int leapCDStart(){
-		return Random.NormalIntRange(6, 10);
-	}
-
 	public static class Parasitism extends Buff implements Buff.DOTbuff {
 
 		public Parasite parasite;
-		private int Time = 12;
+		private int Time = TIME_START;
+		private static final int TIME_START = 12;
 
 		@Override
 		public int icon() {
@@ -137,7 +133,7 @@ public class Parasite extends RipperDemon {
 		public boolean act() {
 			Time -= TICK;
 			spend(TICK);
-			target.damage(12 - Time, this);
+			target.damage(TIME_START - Time, this);
 			if (Time <= 0) detach();
 			target.needsIncomingDOTUpdate = true;
 			return true;
@@ -145,7 +141,7 @@ public class Parasite extends RipperDemon {
 
 		@Override
 		public float iconFadePercent() {
-			return Math.max(0, (12-Time) / 12f);
+			return Math.max(0, (TIME_START-Time) / TIME_START);
 		}
 
 		@Override

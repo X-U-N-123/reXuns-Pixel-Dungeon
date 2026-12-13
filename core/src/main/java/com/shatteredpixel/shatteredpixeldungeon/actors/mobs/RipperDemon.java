@@ -38,7 +38,6 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.RipperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -136,9 +135,6 @@ public class RipperDemon extends Mob {
 	private float leapCooldown = 0;
 
 	//FIXME a LOT of copypasta here =S
-	protected int leapCDStart(){
-		return Random.NormalIntRange(2, 4);
-	}
 
 	public class Hunting extends Mob.Hunting {
 
@@ -147,7 +143,7 @@ public class RipperDemon extends Mob {
 
 			if (leapPos != -1){
 
-				leapCooldown = leapCDStart();
+				leapCooldown = Random.NormalIntRange(2, 4);
 
 				if (rooted){
 					leapPos = -1;
@@ -192,13 +188,7 @@ public class RipperDemon extends Mob {
 
 				//do leap
 				sprite.visible = Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[leapPos] || Dungeon.level.heroFOV[endPos];
-				sprite.jump(pos, leapPos, new Callback() {
-					@Override
-					public void call() {
-
-						doLeap(leapVictim, endPos);
-					}
-				});
+				sprite.jump(pos, leapPos, () -> doLeap(leapVictim, endPos));
 				return false;
 			}
 

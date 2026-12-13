@@ -28,9 +28,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Inferno;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invulnerability;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.UnRealTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -39,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -51,6 +56,7 @@ public class Waterskin extends Item {
 	private static final int MAX_VOLUME	= 20;
 
 	private static final String AC_DRINK = "DRINK";
+    private static final String AC_ID    = "IDENTIFY";
 
 	private static final float TIME_TO_DRINK = 1f;
 
@@ -83,7 +89,13 @@ public class Waterskin extends Item {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (volume > 0) actions.add( AC_DRINK );
+		if (volume > 0) {
+			actions.add( AC_DRINK );
+		}
+        if (hero.hasTalent(Talent.BLOOD_INTUITION) && hero.buff(Invulnerability.class) == null
+				&& hero.heroClass != HeroClass.WRAITH){
+            actions.add( AC_ID );
+        }
 		return actions;
 	}
 
@@ -92,7 +104,9 @@ public class Waterskin extends Item {
 
 		super.execute( hero, action );
 
-		if (action.equals(AC_DRINK)) {
+        switch (action) {
+            case AC_DRINK:
+
 			if (volume > 0) {
 
 				float missingHealthPercent = 1f - (hero.HP / (float) hero.HT);
@@ -125,6 +139,42 @@ public class Waterskin extends Item {
 			} else {
 				GLog.w(Messages.get(this, "empty"));
 			}
+
+                break;
+            case AC_ID:
+				int dmg = hero.lvl / (1 + hero.pointsInTalent(Talent.BLOOD_INTUITION))
+						+ 7 - 2 * hero.pointsInTalent(Talent.BLOOD_INTUITION);
+
+                if (hero.HP + hero.shielding() <= dmg || hero.buff(Invulnerability.class) != null) {
+                    GLog.w(Messages.get(this, "no_enough_hp"));
+                    return;
+                }
+
+                GameScene.selectItem(new WndBag.ItemSelector() {
+                    @Override
+                    public String textPrompt() {
+                        return Messages.get(this, "prompt");
+                    }
+
+                    @Override
+                    public boolean itemSelectable(Item item) {
+                        return item instanceof EquipableItem && !item.isIdentified();
+                    }
+
+                    @Override
+                    public void onSelect(Item item) {
+                        if (item == null) return;
+
+                        ScrollOfIdentify.IDItem(item);
+                        Buff.affect(hero, UnRealTracker.class).damage = dmg;
+                        hero.damage(dmg, this);
+                        Sample.INSTANCE.play(Assets.Sounds.CURSED);
+                        hero.sprite.operate(hero.pos);
+                        hero.sprite.emitter().burst(ShadowParticle.CURSE, 6 - hero.pointsInTalent(Talent.BLOOD_INTUITION));
+                        hero.spendAndNext(Actor.TICK);
+                    }
+                });
+                break;
 		}
     }
 
@@ -179,17 +229,17 @@ public class Waterskin extends Item {
 	@Override
 	protected void onThrow(int cell) {
 		super.onThrow(cell);
-		if (Dungeon.hero.hasTalent(Talent.INFERNO) && Dungeon.hero.buff(InfernoCooldown.class) == null){
-			GameScene.add(Blob.seed(cell, 10 * Dungeon.hero.pointsInTalent(Talent.INFERNO), Inferno.class));
-			Buff.prolong(Dungeon.hero, InfernoCooldown.class, 50);
-			if (Dungeon.level.heroFOV[cell]) Sample.INSTANCE.play(Assets.Sounds.GAS);
-		}
 		if (Dungeon.hero.hasTalent(Talent.FLASH) && Dungeon.hero.heroClass != HeroClass.CLERIC
 				&& Dungeon.hero.buff(FlashCooldown.class) == null && Actor.findChar(cell) == null
 				&& Dungeon.level.distance(Dungeon.hero.pos, cell) <= 2 + Dungeon.hero.pointsInTalent(Talent.FLASH)
 
 				&& ScrollOfTeleportation.teleportToLocation(Dungeon.hero, cell)){
 			Buff.prolong(Dungeon.hero, FlashCooldown.class, 100);
+
+		} else if (Dungeon.hero.hasTalent(Talent.INFERNO) && Dungeon.hero.buff(InfernoCooldown.class) == null){
+			GameScene.add(Blob.seed(cell, 10 * Dungeon.hero.pointsInTalent(Talent.INFERNO), Inferno.class));
+			Buff.prolong(Dungeon.hero, InfernoCooldown.class, 50);
+			if (Dungeon.level.heroFOV[cell]) Sample.INSTANCE.play(Assets.Sounds.GAS);
 		}
 	}
 
