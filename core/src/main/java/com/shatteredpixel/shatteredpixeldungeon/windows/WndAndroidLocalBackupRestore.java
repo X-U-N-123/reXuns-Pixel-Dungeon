@@ -38,9 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Callback;
 import com.watabou.utils.FileUtils;
-import com.watabou.utils.PlatformSupport;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -84,26 +82,17 @@ public class WndAndroidLocalBackupRestore extends Window {
 			RedButton btnCreateFolder = new RedButton(Messages.get(this, "assign_folder")){
 				@Override
 				protected void onClick() {
-					Game.platform.createExternalDataFolder("Shattered Backups", new PlatformSupport.FolderCreationCallback() {
-						@Override
-						public void call(String foldername) {
-							ShatteredPixelDungeon.runOnRenderThread(new Callback() {
-								@Override
-								public void call() {
-									if (foldername != null) {
-										WndAndroidLocalBackupRestore.this.hide();
-										ShatteredPixelDungeon.scene().addToFront(new WndAndroidLocalBackupRestore());
-									}
-								}
-							});
+					Game.platform.createExternalDataFolder("Shattered Backups",
+							foldername -> ShatteredPixelDungeon.runOnRenderThread(() -> {
+						if (foldername != null) {
+							WndAndroidLocalBackupRestore.this.hide();
+							ShatteredPixelDungeon.scene().addToFront(new WndAndroidLocalBackupRestore());
 						}
-					});
+					}));
 				}
 			};
 			btnCreateFolder.setRect(0, pos, width, BUTTON_HEIGHT);
 			add( btnCreateFolder );
-
-			pos += BUTTON_HEIGHT;
 
 		} else {
 
@@ -129,12 +118,11 @@ public class WndAndroidLocalBackupRestore extends Window {
 							Messages.get(thisCls, "title"),
 							Messages.get(thisCls, "backup_confirm_body"),
 							Messages.get(thisCls, "backup"),
-							3
-							){
+							3){
 
 						@Override
 						public void buttonPressed() {
-							try (OutputStream out = Game.platform.writeExternalDataFile(backupFolder, "backup.dat")) {
+							try (OutputStream out = Game.platform.writeExternalDataFile(backupFolder, "xun-backup.dat")) {
 								Rankings.INSTANCE.load();
 								Badges.loadGlobal();
 								Journal.loadGlobal();
@@ -173,7 +161,7 @@ public class WndAndroidLocalBackupRestore extends Window {
 				@Override
 				protected void onClick() {
 					try {
-						final InputStream in = Game.platform.readExternalDataFile(backupFolder, "backup.dat");
+						final InputStream in = Game.platform.readExternalDataFile(backupFolder, "xun-backup.dat");
 						if (in == null){
 							throw new RuntimeException();
 						}
@@ -284,9 +272,8 @@ public class WndAndroidLocalBackupRestore extends Window {
 			btnRestore.setRect(0, pos, width, BUTTON_HEIGHT);
 			add( btnRestore );
 
-			pos += BUTTON_HEIGHT;
-
 		}
+		pos += BUTTON_HEIGHT;
 
 		resize( width, (int)pos );
 

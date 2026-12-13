@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -875,7 +876,7 @@ public class WndSettings extends WndTabbed {
             add(chkWifi);
 
 			//only shown on Android (iOS has sync, Desktop can access files)
-			if (DeviceCompat.isAndroid()) {
+			if (DeviceCompat.isAndroid() || DeviceCompat.isDesktop()) {
 
 				sep2 = new ColorBlock(1, 1, 0xFF000000);
 				add(sep2);
@@ -885,9 +886,30 @@ public class WndSettings extends WndTabbed {
 					protected void onClick() {
 						if (ShatteredPixelDungeon.scene() instanceof GameScene) {
 							GameScene.show(new WndError(Messages.get(WndSettings.DataTab.this, "backup_main_menu")));
-						} else {
-							ShatteredPixelDungeon.scene().addToFront(new WndAndroidLocalBackupRestore());
-						}
+
+						} else if (DeviceCompat.isDesktop()){
+							String winPath = "C:\\Users\\(Username)\\AppData\\Roaming\\.xun\\Xun’s Pixel Dungeon";
+							String macPath = "unknown";
+							String linuxPath = "~/.local/share/.xun/Xun’s Pixel Dungeon";
+
+							ShatteredPixelDungeon.scene().addToFront(new WndOptions(Icons.get(Icons.DISPLAY_LAND),
+									Messages.get(WndSettings.DataTab.this, "backup_desktop_title"),
+									Messages.get(WndSettings.DataTab.this, "backup_desktop_desc", winPath, macPath, linuxPath),
+									Messages.get(WndSettings.DataTab.this, "copy")){
+								@Override
+								protected void onSelect(int index) {
+									super.onSelect(index);
+									TextField.TextFieldStyle style = new TextField.TextFieldStyle();
+									style.font = Game.platform.getFont(6, "", false, false);
+									TextField field = new TextField("", style);
+									if (DeviceCompat.isWindows()) field.setText(winPath);
+									else if (DeviceCompat.isMac()) field.setText(macPath);
+									else if (DeviceCompat.isLinux()) field.setText(linuxPath);
+									field.selectAll();
+									field.copy();
+								}
+							});
+						} else ShatteredPixelDungeon.scene().addToFront(new WndAndroidLocalBackupRestore());
 					}
 				};
 				add(btnBackupRestore);
@@ -1321,10 +1343,10 @@ public class WndSettings extends WndTabbed {
 	public static class WndArabicWarn extends WndTitledMessage{
 
 		public WndArabicWarn() {
-			super(Icons.INFO.get(), "دعم تجريبي للغة العربية!", "تدعم لعبة Shattered Pixel Dungeon الآن اللغة العربية! نظرًا لأن اللغة العربية لغة تُكتب من اليمين إلى اليسار، فقد كانت هناك حاجة إلى بعض وظائف عرض النصوص الجديدة لجعلها تعمل. يجب أن يعمل كل شيء في الغالب، ولكن يُرجى إبلاغي إذا واجهت أي مشاكل! يمكنك تغيير اللغة مرة أخرى إلى الإنجليزية في قائمة الإعدادات");
+			super(Icons.INFO.get(), "دعم تجريبي للغة العربية!", "تدعم لعبة Xun's Pixel Dungeon الآن اللغة العربية! نظرًا لأن اللغة العربية لغة تُكتب من اليمين إلى اليسار، فقد كانت هناك حاجة إلى بعض وظائف عرض النصوص الجديدة لجعلها تعمل. يجب أن يعمل كل شيء في الغالب، ولكن يُرجى إبلاغي إذا واجهت أي مشاكل! يمكنك تغيير اللغة مرة أخرى إلى الإنجليزية في قائمة الإعدادات");
 
 			RenderedTextBlock text = PixelScene.renderTextBlock( 6 );
-			text.text("_Experimental Arabic Support!_\n\nShattered Pixel Dungeon now supports Arabic! Because Arabic is a right-to-left language, some new text-rendering functionality was needed. Things should work for the most part, but please let me know if you encounter issues! You can switch the language back to English in the settings menu.", width);
+			text.text("_Experimental Arabic Support!_\n\nXun's Pixel Dungeon now supports Arabic! Because Arabic is a right-to-left language, some new text-rendering functionality was needed. Things should work for the most part, but please let me know if you encounter issues! You can switch the language back to English in the settings menu.", width);
 			text.setPos( 0, height + 2*GAP );
 			add( text );
 

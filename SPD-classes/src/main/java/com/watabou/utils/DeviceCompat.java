@@ -39,7 +39,19 @@ public class DeviceCompat {
 	}
 
 	public static boolean isDesktop(){
-		return SharedLibraryLoader.isWindows || SharedLibraryLoader.isMac || SharedLibraryLoader.isLinux;
+		return isWindows() || isMac() || isLinux();
+	}
+
+	public static boolean isWindows(){
+		return SharedLibraryLoader.isWindows;
+	}
+
+	public static boolean isMac(){
+		return SharedLibraryLoader.isMac;
+	}
+
+	public static boolean isLinux(){
+		return SharedLibraryLoader.isLinux;
 	}
 
 	public static boolean hasHardKeyboard(){
