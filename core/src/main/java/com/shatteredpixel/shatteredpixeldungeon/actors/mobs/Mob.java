@@ -1742,14 +1742,15 @@ public abstract class Mob extends Char {
 			// then try to 'side-step' a bit vs. a path to them, to try and put them into view
 			if (enemy != null && hasProp(Mob.this, Property.LARGE) && !enemyInFOV && justAlerted) {
 
-				PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.passable, 8);
+				PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.passable, 2);
 				for (int i : PathFinder.NEIGHBOURS8) {
-					if (Dungeon.level.openSpace[pos + i] && PathFinder.distance[pos + i] <= PathFinder.distance[pos]) {
+					if (Dungeon.level.openSpace[pos + i] && PathFinder.distance[pos + i] <= PathFinder.distance[pos]
+							 && PathFinder.distance[pos] < Integer.MAX_VALUE) {
 						target = pos + i;
 						return true;
 					}
 				}
-			};
+			}
 
 			if (!recursing) {
 				Char oldEnemy = enemy;

@@ -148,15 +148,13 @@ public class EscapeCrystal extends Item {
 							Messages.get(EscapeCrystal.class, "leaving_start")));
 				} else {
 					String message;
-					//50-249: no loot
-					if (score < 250)        message = Messages.get(EscapeCrystal.class, "leaving_early");
-					//250-499: can take a consumable
-					else if (score < 500)   message = Messages.get(EscapeCrystal.class, "leaving_minimal_explored");
-					//500-999: can take consumable or equipment, no higher than +0
-					else if (score < 1000)  message = Messages.get(EscapeCrystal.class, "leaving_partly_explored");
-					//1000-1999: gets shop, can take consumable or equipment, no higher than +1
-					else if (score < 2000)  message = Messages.get(EscapeCrystal.class, "leaving_mostly_explored");
-					//2000-3999: gets shop, can take consumable or equipment, no higher than +2
+					//50-499: no loot
+					if (score < 500)        message = Messages.get(EscapeCrystal.class, "leaving_early");
+					//500-999: can take a consumable
+					else if (score <= 1000) message = Messages.get(EscapeCrystal.class, "leaving_partly_explored");
+					//1000-1999: can take consumable or equipment, no higher than +0
+					else if (score <= 2000) message = Messages.get(EscapeCrystal.class, "leaving_fully_explored");
+					//2000-3999: gets shop, can take consumable or equipment, no higher than +1
 					else if (score < 4000)  message = Messages.get(EscapeCrystal.class, "leaving_partial_victory");
 					//4000: gets shop, can take any item they like
 					else                    message = Messages.get(EscapeCrystal.class, "leaving_victory");
@@ -170,7 +168,7 @@ public class EscapeCrystal extends Item {
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0) {
-								if (finalScore >= 250) {
+								if (finalScore >= 500) {
 									GameScene.selectItem(new WndBag.ItemSelector(){
 
 										@Override
@@ -184,13 +182,11 @@ public class EscapeCrystal extends Item {
 												return false;
 											}
 											//lowest reward, just a consumable
-											if (finalScore < 500){
+											if (finalScore <= 1000){
 												return !item.unique && !(item instanceof EquipableItem || item instanceof Wand);
-											//mid rewards, consumable or equipment at a max of +0/+1/+2
+											//mid rewards, item at a max of +0 or +1
 											} else if (finalScore < 4000){
-												int maxLevel = 0;
-												if (finalScore >= 1000) maxLevel++;
-												if (finalScore >= 2000) maxLevel++;
+												int maxLevel = finalScore > 2000 ? 1 : 0;
 												if (item instanceof MagesStaff){
 													return ((MagesStaff) item).wandClass() != null
 															&& item.level() <= maxLevel+1; //+1 to account for staff's level

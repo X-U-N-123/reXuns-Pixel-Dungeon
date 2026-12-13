@@ -29,8 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.SpiritForm;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -57,21 +57,12 @@ public class RingOfForce extends Ring {
 	public class Force extends RingBuff {}
 	
 	public static int armedDamageBonus( Char ch, KindOfWeapon wep ){
-		int level = getBuffedBonus( ch, Force.class );
-		int min = level;
-		int max = level;
-		//scales from 1-1 to 1-3 bonus dmg per lvl, based on weapon tier
-		if (wep instanceof MeleeWeapon){
-			max = (int)(level * (((MeleeWeapon) wep).tier+1)/2f);
-		} else if (wep instanceof MissileWeapon){
-			max = (int)(level * (((MissileWeapon) wep).tier+1)/2f);
-		}
-
-		if (max >= min) {
-			return Random.NormalIntRange(min, max);
+		int max = (int)(getBuffedBonus( ch, Force.class ) * (((Weapon) wep).tier+1)/2f);
+		if (max >= 0) {
+			return Random.NormalIntRange(0, max);
 		} else {
 			//cursed, negative numbers, so max is lower
-			return Random.NormalIntRange(max, min);
+			return Random.NormalIntRange(max, 0);
 		}
 	}
 
@@ -154,22 +145,22 @@ public class RingOfForce extends Ring {
 			//if cursed, we allow a negative to be at the start of the bonus dmg range, but use abs to prevent it at th end
 			String info = Messages.get(this, "stats",
 					min(level, tier), max(level, tier),
-					level, Math.abs(level),
-					level, Math.abs(3*level));
+					0, Math.abs(level),
+					0, Math.abs(3*level));
 
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				level = combinedBuffedBonus(Dungeon.hero);
 				info += "\n\n" + Messages.get(this, "combined_stats",
 						min(level, tier), max(level, tier),
-						level, Math.abs(level),
-						level, Math.abs(3*level));
+						0, Math.abs(level),
+						0, Math.abs(3*level));
 			}
 			return info;
 		} else {
 			return Messages.get(this, "typical_stats",
 					min(1, tier), max(1, tier),
-					1, 1,
-					1, 3);
+					0, 1,
+					0, 3);
 		}
 	}
 
